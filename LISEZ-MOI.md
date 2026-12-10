@@ -28,7 +28,13 @@ Pour les webcams absentes de Windy (fréquent hors d'Europe) : bouton **＋** (e
 
 Ces webcams ont un repère **violet** et un badge **PERSO**. Sur le mur : YouTube se lit dans l'app, les images se rechargent (toutes les 30 s dans le lecteur), les pages web s'ouvrent ou s'affichent si le site l'autorise. ✎ pour modifier, ✕ pour supprimer. Elles sont incluses dans l'export / import.
 
-Trouver des webcams : sur YouTube, « live cam » + le lieu ; sur un site, clic droit sur l'image de la webcam › « Copier l'adresse de l'image ».
+### Chercher des webcams en direct sur YouTube
+
+Dans la fenêtre **＋**, bouton rouge **▶ Chercher des webcams en direct sur YouTube**. La recherche est préremplie avec « live cam » + le lieu affiché sur le globe ; seules les vidéos **en direct** et intégrables sont proposées. **Aperçu** pour regarder, **＋ Ajouter** pour ouvrir le formulaire prérempli (position fournie par la chaîne quand elle existe, sinon à placer sur le globe).
+
+Il faut une **clé API YouTube** gratuite (Réglages ⚙︎ › « Clé API YouTube », guide pas à pas) : projet sur console.cloud.google.com, activer « YouTube Data API v3 », créer une clé API, la restreindre au site `https://ebthx-star.github.io/*` et à YouTube Data API v3. Quota gratuit : 100 recherches par jour.
+
+Trouver des webcams à la main : sur YouTube, « live cam » + le lieu ; sur un site, clic droit sur l'image de la webcam › « Copier l'adresse de l'image ».
 
 ## Filtres
 

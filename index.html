@@ -157,6 +157,18 @@
   .tips ul { margin: 4px 0 0; padding-left: 18px; }
   .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .picking #globe { cursor: crosshair; }
+  .yt-bar { display: flex; gap: 8px; }
+  .yt-bar input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06); font-size: 16px; }
+  .yt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+  .yt-item { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .yt-item .shot { position: relative; padding: 0; border: 0; background: #000; aspect-ratio: 16 / 9; cursor: pointer; }
+  .yt-item .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .yt-item .meta { padding: 7px 9px 2px; font-size: 13px; flex: 1; }
+  .yt-item .meta strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .yt-item .meta span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .yt-item .row { margin: 6px 9px 9px; }
+  .yt-cta { width: 100%; margin-top: 12px; padding: 11px; background: #dc2626; border-color: #dc2626; color: #fff; }
+  .yt-cta:hover { background: #ef4444; }
   .fab { display: none; position: fixed; z-index: 9; right: calc(14px + var(--safe-r)); bottom: calc(64px + var(--safe-b)); width: 52px; height: 52px; border-radius: 50%;
     align-items: center; justify-content: center; font-size: 26px; padding: 0; border: 1px solid #a855f7; background: #9333ea; color: #fff; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
   .toast { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); top: calc(76px + var(--safe-t)); padding: 10px 16px; border-radius: 10px;
@@ -245,6 +257,20 @@
   <div class="attrib">Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a> — <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener">add a webcam</a></div>
 </section>
 
+<div id="ytSearch" class="modal" hidden>
+  <div class="modal-box wide">
+    <button class="close" data-close="ytSearch" aria-label="Fermer">✕</button>
+    <h2>▶ Webcams en direct sur YouTube</h2>
+    <form id="ytForm" class="yt-bar" autocomplete="off">
+      <input id="ytQ" type="search" enterkeyhint="search" placeholder="ex. live cam Cape Town" aria-label="Recherche YouTube">
+      <button class="btn primary" type="submit">Chercher</button>
+    </form>
+    <label class="toggle" style="margin-top:10px"><input type="checkbox" id="ytNear"> Seulement les vidéos géolocalisées autour de la vue (moins de résultats)</label>
+    <p id="ytMsg" class="note"></p>
+    <div id="ytList" class="yt-list"></div>
+  </div>
+</div>
+
 <div id="player" class="modal" hidden>
   <div class="modal-box wide">
     <button class="close" data-close="player" aria-label="Fermer">✕</button>
@@ -258,7 +284,8 @@
   <div class="modal-box form">
     <button class="close" data-close="addCam" aria-label="Fermer">✕</button>
     <h2 id="aTitle">＋ Ajouter une webcam</h2>
-    <label for="aUrl">Adresse de la webcam</label>
+    <button id="aYT" class="btn yt-cta" type="button">▶ Chercher des webcams en direct sur YouTube</button>
+    <label for="aUrl">ou collez l'adresse d'une webcam</label>
     <input id="aUrl" type="url" inputmode="url" placeholder="https://… (vidéo YouTube, image .jpg, page web)" spellcheck="false" autocapitalize="off">
     <p id="aKind" class="note"></p>
     <label for="aType">Type</label>
@@ -316,6 +343,22 @@
     </ol>
     <p class="note">Palier gratuit : images en petite taille, liens d'image valables une dizaine de minutes (l'app les recharge toute seule), lecteur timelapse avec publicité.</p>
 
+    <h3>Clé API YouTube (facultatif)</h3>
+    <div class="field">
+      <input id="sYtKey" type="password" placeholder="Pour chercher des webcams en direct sur YouTube" spellcheck="false" autocapitalize="off" autocomplete="off">
+      <button id="sYtKeyShow" class="btn" type="button">👁</button>
+    </div>
+    <div class="row"><button id="sYtKeySave" class="btn primary">Enregistrer et tester</button></div>
+    <p id="sYtKeyMsg" class="note"></p>
+    <ol class="guide">
+      <li>Ouvrez <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com</a> avec un compte Google et créez un projet (ex. « Webcam Screener »).</li>
+      <li>Activez <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> pour ce projet (bouton « Activer »).</li>
+      <li>Menu « Identifiants » › « Créer des identifiants » › « Clé API ».</li>
+      <li>Restreignez la clé : « Sites Web » › <code>https://ebthx-star.github.io/*</code>, et « Restreindre la clé » › YouTube Data API v3.</li>
+      <li>Copiez la clé, collez-la ci-dessus, puis « Enregistrer et tester ».</li>
+    </ol>
+    <p class="note">Gratuit : 100 recherches par jour (remise à zéro à 9 h, heure de Paris). Aucune carte bancaire n'est nécessaire pour cette API.</p>
+
     <h3>Mur d'images</h3>
     <label class="field" style="align-items:center">Actualiser les images toutes les
       <select id="sRefresh"><option value="2">2 min</option><option value="5">5 min</option><option value="9">9 min</option></select>
@@ -344,7 +387,7 @@ const INCLUDE = 'categories,images,location,player,urls';
 const PAGE = 50, MAX_PAGES = 4;          // jusqu'à 200 webcams par zone
 const MAX_LAT_SPAN = 30, MAX_LON_SPAN = 60; // au-delà : demander de zoomer
 const STALE_MS = 8 * 60 * 1000;           // liens d'image Windy valables ~10 min
-const LS = { key: 'ws.key', store: 'ws.store', view: 'ws.view', cats: 'ws.cats', catList: 'ws.catList', refresh: 'ws.refresh', auto: 'ws.auto' };
+const LS = { ytKey: 'ws.ytkey', ytCount: 'ws.ytcount', key: 'ws.key', store: 'ws.store', view: 'ws.view', cats: 'ws.cats', catList: 'ws.catList', refresh: 'ws.refresh', auto: 'ws.auto' };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -975,6 +1018,8 @@ function openSettings() {
   $('#sKey').value = state.key; $('#sKey').type = 'password';
   $('#sKeyMsg').textContent = state.key ? 'Une clé est enregistrée sur cet appareil.' : 'Aucune clé enregistrée.';
   $('#sRefresh').value = String(state.refreshMin);
+  $('#sYtKey').value = yt.key; $('#sYtKey').type = 'password';
+  $('#sYtKeyMsg').textContent = yt.key ? 'Une clé YouTube est enregistrée sur cet appareil.' : '';
   $('#settings').hidden = false;
 }
 $('#sKeyShow').addEventListener('click', () => { const i = $('#sKey'); i.type = i.type === 'password' ? 'text' : 'password'; });
@@ -1050,6 +1095,7 @@ document.addEventListener('keydown', e => {
   if (state.picking) cancelPick();
   else if (!$('#player').hidden) closePlayer();
   else if (!$('#addCam').hidden) $('#addCam').hidden = true;
+  else if (!$('#ytSearch').hidden) $('#ytSearch').hidden = true;
   else if (!$('#settings').hidden) $('#settings').hidden = true;
   else if (!$('#wall').hidden) closeWall();
   else { closeFloating(); $('#detail').hidden = true; }
@@ -1128,7 +1174,7 @@ function updateAddForm() {
   };
   img.alt = 'Aperçu'; img.src = m.thumb;
 }
-function openAdd(editId = null) {
+function openAdd(editId = null, prefill = null) {
   closeFloating(); $('#detail').hidden = true; cancelPick(false);
   const f = editId != null ? favOf(editId) : null;
   addState.editId = f ? f.id : null;
@@ -1143,7 +1189,9 @@ function openAdd(editId = null) {
   $('#aGroup').innerHTML = groupOptions(f?.group || defaultGroup());
   $('#aMsg').textContent = '';
   $('#aPrev').dataset.src = '';
+  if (prefill) { $('#aUrl').value = prefill.url; $('#aName').value = prefill.title || ''; }
   if (f) { addState.lat = f.lat; addState.lon = f.lon; }
+  else if (prefill?.lat != null) { addState.lat = prefill.lat; addState.lon = prefill.lon; reverseGeocode(); }
   else if (viewer) { const c = viewCenter(); addState.lat = c.lat; addState.lon = c.lon; addState.fromCenter = true; reverseGeocode(); }
   else { addState.lat = addState.lon = null; }
   showCoords(); updateAddForm();
@@ -1203,6 +1251,7 @@ $('#aType').addEventListener('change', updateAddForm);
 $('#aThumb').addEventListener('input', updateAddForm);
 $('#aPlace').addEventListener('input', () => { addState.placeEdited = true; });
 $('#aPick').addEventListener('click', startPick);
+$('#aYT').addEventListener('click', () => { $('#addCam').hidden = true; openYT(); });
 $('#aCancel').addEventListener('click', () => { $('#addCam').hidden = true; });
 $('#aSave').addEventListener('click', saveManual);
 $('#aGroup').addEventListener('change', e => {
@@ -1213,6 +1262,124 @@ $('#aGroup').addEventListener('change', e => {
 $('#btnAdd').addEventListener('click', () => openAdd());
 $('#fabAdd').addEventListener('click', () => openAdd());
 $('#wallAdd').addEventListener('click', () => { closeWall(); openAdd(); });
+
+/* ---------- Recherche YouTube Live ---------- */
+const YT_API = 'https://www.googleapis.com/youtube/v3';
+const yt = { key: localStorage.getItem(LS.ytKey) || '', results: [], place: '' };
+const decodeHtml = (() => { const t = document.createElement('textarea'); return s => { t.innerHTML = s || ''; return t.value; }; })();
+function ytCount(add = 0) {
+  // Compteur local des recherches du jour (le quota YouTube se remet à zéro à minuit, heure du Pacifique)
+  const day = new Date(Date.now() - 8 * 3600e3).toISOString().slice(0, 10);
+  let c = load(LS.ytCount, { day, n: 0 });
+  if (c.day !== day) c = { day, n: 0 };
+  c.n += add; save(LS.ytCount, c);
+  return c.n;
+}
+async function ytApi(path, params) {
+  const qs = new URLSearchParams({ ...params, key: yt.key });
+  let r;
+  try { r = await fetch(`${YT_API}${path}?${qs}`); }
+  catch { throw new Error('YouTube est injoignable. Vérifiez la connexion Internet.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const reason = j.error?.errors?.[0]?.reason || j.error?.details?.[0]?.reason || '';
+    if (/quota/i.test(reason)) throw new Error('Quota YouTube du jour épuisé (100 recherches). Réessayez demain.');
+    if (/REFERRER|referer/i.test(reason) || /referer/i.test(j.error?.message || '')) throw new Error(`La clé YouTube n'autorise pas ${location.host || 'ce fichier local'} : ajoutez-le dans les restrictions « Sites Web » de la clé.`);
+    if (/API_KEY_INVALID|keyInvalid/i.test(reason)) throw new Error('Clé API YouTube invalide. Vérifiez-la dans les Réglages ⚙︎.');
+    if (/SERVICE_DISABLED|accessNotConfigured/i.test(reason)) throw new Error("YouTube Data API v3 n'est pas activée pour ce projet Google.");
+    throw new Error('YouTube a répondu : ' + (j.error?.message || r.status));
+  }
+  return j;
+}
+async function openYT() {
+  closeFloating(); $('#detail').hidden = true;
+  $('#ytSearch').hidden = false;
+  if (!yt.key) {
+    $('#ytMsg').innerHTML = 'Il faut d\'abord une clé API YouTube gratuite : <button class="link" id="ytToSettings">ouvrir les Réglages ⚙︎</button>.';
+    $('#ytToSettings').onclick = () => { $('#ytSearch').hidden = true; openSettings(); $('#sYtKey').scrollIntoView({ block: 'center' }); };
+    return;
+  }
+  $('#ytMsg').textContent = `Recherches aujourd'hui : ${ytCount()} / 100.`;
+  if (!yt.results.length || !$('#ytQ').value) {
+    let place = '';
+    if (viewer) {
+      const c = viewCenter();
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=en&lat=${c.lat}&lon=${c.lon}`);
+        const a = (await r.json()).address || {};
+        place = a.city || a.town || a.village || a.municipality || a.county || a.state || a.country || '';
+      } catch { /* recherche sans lieu */ }
+    }
+    $('#ytQ').value = place ? `live cam ${place}` : 'live cam';
+  }
+  renderYT();
+  setTimeout(() => $('#ytQ').focus(), 50);
+}
+async function searchYT(e) {
+  e?.preventDefault();
+  const q = $('#ytQ').value.trim();
+  if (!q || !yt.key) return;
+  const msg = $('#ytMsg');
+  msg.textContent = 'Recherche des vidéos en direct…';
+  $('#ytList').innerHTML = '';
+  const params = { part: 'snippet', type: 'video', eventType: 'live', maxResults: 24, q, safeSearch: 'moderate', videoEmbeddable: 'true' };
+  if ($('#ytNear').checked && viewer) {
+    const c = viewCenter(), r = viewRect();
+    const km = r ? Math.min(1000, Math.max(10, Math.round((r.n - r.s) * 111 / 2))) : 100;
+    params.location = `${c.lat.toFixed(4)},${c.lon.toFixed(4)}`; params.locationRadius = `${km}km`;
+  }
+  try {
+    const res = await ytApi('/search', params);
+    ytCount(1);
+    const items = (res.items || []).filter(i => i.id?.videoId);
+    // Position d'enregistrement quand la chaîne l'a renseignée (1 seul appel pour toute la liste)
+    let loc = {};
+    if (items.length) {
+      try {
+        const v = await ytApi('/videos', { part: 'recordingDetails,liveStreamingDetails', id: items.map(i => i.id.videoId).join(',') });
+        (v.items || []).forEach(x => { loc[x.id] = { lat: x.recordingDetails?.location?.latitude, lon: x.recordingDetails?.location?.longitude, viewers: x.liveStreamingDetails?.concurrentViewers }; });
+      } catch { /* positions inconnues */ }
+    }
+    yt.results = items.map(i => ({ id: i.id.videoId, title: decodeHtml(i.snippet.title), channel: decodeHtml(i.snippet.channelTitle),
+      thumb: i.snippet.thumbnails?.medium?.url || i.snippet.thumbnails?.high?.url || i.snippet.thumbnails?.default?.url || '',
+      lat: loc[i.id.videoId]?.lat ?? null, lon: loc[i.id.videoId]?.lon ?? null, viewers: loc[i.id.videoId]?.viewers }));
+    msg.textContent = (yt.results.length ? `${yt.results.length} vidéo(s) en direct.` : 'Aucune vidéo en direct pour cette recherche : essayez un autre lieu ou « webcam » au lieu de « live cam ».')
+      + ` Recherches aujourd'hui : ${ytCount()} / 100.`;
+    renderYT();
+  } catch (err) { msg.textContent = '❌ ' + err.message; }
+}
+function renderYT() {
+  const urls = new Set(state.store.favs.filter(f => f.kind === 'youtube').map(f => (f.url.match(YT_RE) || [])[1]));
+  $('#ytList').innerHTML = yt.results.map((v, i) => `<div class="yt-item">
+    <button class="shot" data-i="${i}" data-act="prev" title="Aperçu"><img src="${esc(v.thumb)}" alt="" loading="lazy"><span class="live">EN DIRECT</span></button>
+    <div class="meta"><strong title="${esc(v.title)}">${esc(v.title)}</strong>
+      <span>${esc(v.channel)}${v.viewers ? ` · ${Number(v.viewers).toLocaleString('fr-FR')} spectateurs` : ''}</span>
+      <span>${v.lat != null ? '📍 Position fournie par la chaîne' : 'Position à placer sur le globe'}</span></div>
+    <div class="row">${urls.has(v.id) ? '<button class="btn" disabled>✓ Déjà ajoutée</button>'
+      : `<button class="btn primary" data-i="${i}" data-act="add">＋ Ajouter</button>`}</div>
+  </div>`).join('');
+}
+$('#ytForm').addEventListener('submit', searchYT);
+$('#ytList').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const v = yt.results[+b.dataset.i]; if (!v) return;
+  const url = `https://www.youtube.com/watch?v=${v.id}`;
+  if (b.dataset.act === 'prev') openManualPlayer({ title: v.title, url, kind: 'youtube' });
+  else { $('#ytSearch').hidden = true; openAdd(null, { url, title: v.title.slice(0, 90), lat: v.lat, lon: v.lon }); }
+});
+$('#sYtKeyShow').addEventListener('click', () => { const i = $('#sYtKey'); i.type = i.type === 'password' ? 'text' : 'password'; });
+$('#sYtKeySave').addEventListener('click', async () => {
+  const k = $('#sYtKey').value.trim(), msg = $('#sYtKeyMsg');
+  yt.key = k;
+  if (!k) { localStorage.removeItem(LS.ytKey); msg.textContent = 'Clé YouTube supprimée de cet appareil.'; return; }
+  localStorage.setItem(LS.ytKey, k);
+  msg.textContent = 'Test de la clé…';
+  try {
+    // videos.list ne coûte qu'1 unité et ne touche pas au quota des 100 recherches
+    await ytApi('/videos', { part: 'id', id: 'dQw4w9WgXcQ' });
+    msg.textContent = '✅ Clé YouTube valide. Utilisez ＋ › « Chercher des webcams en direct sur YouTube ».';
+  } catch (e) { msg.textContent = '❌ ' + e.message; }
+});
 
 /* ---------- Démarrage ---------- */
 $('#favCount').textContent = state.store.favs.length;
