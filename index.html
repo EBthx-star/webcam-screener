@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Webcams">
+<meta name="theme-color" content="#0b1220">
+<title>Webcam Screener</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/';</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css">
+<style>
+  :root {
+    --bg: rgba(11, 18, 32, .86);
+    --bg-solid: #0b1220;
+    --line: rgba(148, 163, 184, .22);
+    --text: #e5edf7;
+    --muted: #94a3b8;
+    --accent: #0ea5e9;
+    --accent-2: #38bdf8;
+    --fav: #f59e0b;
+    --danger: #f87171;
+    --radius: 14px;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg-solid); color: var(--text);
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: var(--accent-2); }
+  [hidden] { display: none !important; }
+
+  #globe { position: fixed; inset: 0; }
+  .cesium-viewer-bottom { left: calc(8px + var(--safe-l)); bottom: calc(2px + var(--safe-b)); opacity: .75; }
+
+  .glass { background: var(--bg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--line); }
+
+  /* Barre du haut */
+  .bar { position: fixed; z-index: 10; top: calc(10px + var(--safe-t)); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r));
+    display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius); }
+  .brand { display: flex; align-items: center; gap: 6px; font-weight: 650; white-space: nowrap; padding: 0 4px; }
+  .search { position: relative; flex: 1; min-width: 0; display: flex; max-width: 520px; }
+  .search input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px 0 0 10px; border: 1px solid var(--line); border-right: 0;
+    background: rgba(255,255,255,.06); outline: none; font-size: 16px; }
+  .search input:focus { border-color: var(--accent); }
+  .search > button { padding: 0 12px; border-radius: 0 10px 10px 0; border: 1px solid var(--line); background: rgba(255,255,255,.1); cursor: pointer; }
+  .results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; border-radius: 12px; overflow: hidden; max-height: 50vh; overflow-y: auto; }
+  .results button { display: block; width: 100%; text-align: left; padding: 10px 12px; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .results button:hover, .results button:focus { background: rgba(14,165,233,.18); outline: none; }
+  .results small { display: block; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { display: flex; gap: 6px; margin-left: auto; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.08); cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .btn:hover { background: rgba(255,255,255,.15); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-2); }
+  .btn.fav { background: var(--fav); border-color: var(--fav); color: #1f1300; }
+  .btn.icon { padding: 8px 10px; }
+  .btn.small { padding: 5px 9px; font-size: 13px; }
+  .btn.danger { color: var(--danger); }
+  .badge { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 650; text-align: center; }
+  .link { background: none; border: 0; color: var(--accent-2); cursor: pointer; padding: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12.5px; }
+
+  /* Panneaux */
+  .panel { position: fixed; z-index: 9; border-radius: var(--radius); padding: 14px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .filters { top: calc(72px + var(--safe-t)); right: calc(10px + var(--safe-r)); width: min(420px, calc(100vw - 20px)); max-height: 60vh; overflow-y: auto; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.06); cursor: pointer; font-size: 13px; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chips.static .chip { cursor: default; }
+  .toggle { display: flex; gap: 8px; align-items: center; margin-top: 14px; color: var(--muted); cursor: pointer; }
+
+  .detail { top: calc(72px + var(--safe-t)); right: calc(10px + var(--safe-r)); width: 360px; max-height: calc(100vh - 140px - var(--safe-t) - var(--safe-b)); overflow-y: auto; }
+  .detail .shot { display: block; width: 100%; padding: 0; border: 0; background: #000; border-radius: 10px; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9; position: relative; }
+  .detail .shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .detail h3 { margin: 12px 0 2px; font-size: 16px; padding-right: 10px; }
+  .detail p { margin: 2px 0 8px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .row > * { flex: 1; }
+  select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.08); min-width: 0; }
+  select option { background: var(--bg-solid); }
+  .close { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); cursor: pointer; z-index: 2; }
+  .detail .close { top: 20px; right: 20px; }
+  .play-hint { position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 6px; background: rgba(0,0,0,.6); font-size: 12px; }
+  .live { position: absolute; top: 8px; left: 8px; padding: 2px 7px; border-radius: 6px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .03em; }
+  .off { position: absolute; top: 8px; left: 8px; padding: 2px 7px; border-radius: 6px; background: #475569; color: #fff; font-size: 11px; font-weight: 700; }
+
+  .status { position: fixed; z-index: 8; left: calc(10px + var(--safe-l)); bottom: calc(34px + var(--safe-b)); max-width: min(560px, calc(100vw - 20px));
+    padding: 8px 12px; border-radius: 10px; font-size: 13px; }
+  .status.error { border-color: rgba(248,113,113,.6); color: #fecaca; }
+  .here { position: fixed; z-index: 8; left: 50%; transform: translateX(-50%); bottom: calc(84px + var(--safe-b)); box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .attrib { position: fixed; z-index: 8; right: calc(10px + var(--safe-r)); bottom: calc(6px + var(--safe-b)); padding: 3px 8px; border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+
+  /* Mur d'images */
+  .wall { position: fixed; inset: 0; z-index: 20; background: var(--bg-solid); display: flex; flex-direction: column;
+    padding: calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) calc(10px + var(--safe-b)) calc(14px + var(--safe-l)); }
+  .wall-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .wall-head h2 { margin: 0 8px 0 0; font-size: 18px; }
+  .wall-actions { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tab { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.06); cursor: pointer; white-space: nowrap; }
+  .tab.on { background: var(--text); color: var(--bg-solid); border-color: var(--text); }
+  .tab .n { opacity: .65; margin-left: 4px; font-size: 12px; }
+  .group-tools { display: flex; gap: 6px; }
+  .grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; align-content: start; padding-bottom: 30px; }
+  .card { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .card .shot { position: relative; display: block; padding: 0; border: 0; width: 100%; aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .shot .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+  .card .meta { padding: 8px 10px 4px; min-width: 0; }
+  .card .meta strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .meta span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; color: var(--muted); }
+  .card-actions { display: flex; gap: 6px; padding: 6px 10px 10px; }
+  .card-actions select { flex: 1; padding: 5px 8px; font-size: 13px; }
+  .empty { text-align: center; color: var(--muted); margin: 60px auto; max-width: 420px; }
+  .wall .attrib { position: static; align-self: center; background: none; }
+
+  /* Fenêtres */
+  .modal { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: calc(12px + var(--safe-t)) 12px calc(12px + var(--safe-b)); }
+  .modal-box { position: relative; width: min(560px, 100%); max-height: 100%; overflow-y: auto; background: var(--bg-solid); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .modal-box.wide { width: min(1100px, 100%); padding: 12px; }
+  .modal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; padding-right: 36px; }
+  .modal-head strong { font-size: 15px; }
+  .modal-box h2 { margin: 0 0 12px; font-size: 18px; }
+  .modal-box h3 { margin: 20px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .field { display: flex; gap: 8px; }
+  .field input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06); font-size: 16px; }
+  ol.guide { padding-left: 20px; margin: 6px 0; color: #cbd5e1; }
+  ol.guide li { margin: 4px 0; }
+  .note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+
+  .toast { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); top: calc(76px + var(--safe-t)); padding: 10px 16px; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4); max-width: calc(100vw - 30px); }
+
+  @media (max-width: 720px) {
+    .brand { display: none; }
+    .bar { gap: 6px; padding: 6px; }
+    .actions .btn { padding: 8px 9px; }
+    .actions .lbl { display: none; }
+    .detail { top: auto; left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(8px + var(--safe-b)); width: auto; max-height: 62vh; }
+    .detail .close { top: 20px; right: 20px; }
+    .filters { top: calc(64px + var(--safe-t)); right: 8px; }
+    .status { bottom: calc(30px + var(--safe-b)); font-size: 12px; }
+    .attrib { font-size: 10.5px; }
+    .wall-head h2 { width: 100%; }
+    .wall-actions { margin-left: 0; width: 100%; }
+    .wall-actions .muted { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div id="globe"></div>
+
+<header class="bar glass">
+  <div class="brand">📷 <span>Webcam Screener</span></div>
+  <form id="searchForm" class="search" autocomplete="off">
+    <input id="q" type="search" placeholder="Ville, région, lieu…" enterkeyhint="search" aria-label="Rechercher un lieu">
+    <button type="submit" aria-label="Rechercher">🔎</button>
+    <div id="results" class="results glass" hidden></div>
+  </form>
+  <div class="actions">
+    <button id="btnFilters" class="btn" title="Filtres par catégorie">⏷ <span class="lbl">Filtres</span><span id="filterCount" class="badge" hidden></span></button>
+    <button id="btnWall" class="btn" title="Mur d'images">▦ <span class="lbl">Mur</span><span id="favCount" class="badge">0</span></button>
+    <button id="btnSettings" class="btn icon" title="Réglages" aria-label="Réglages">⚙︎</button>
+  </div>
+</header>
+
+<section id="filters" class="panel glass filters" hidden>
+  <div class="panel-head"><strong>Catégories</strong><button class="link" id="clearCats">Tout effacer</button></div>
+  <div id="cats" class="chips"></div>
+  <p class="note">Plusieurs catégories cochées : les webcams de l'une OU l'autre sont affichées.</p>
+  <label class="toggle"><input type="checkbox" id="autoLoad"> Charger automatiquement en déplaçant le globe</label>
+</section>
+
+<div id="status" class="status glass">Chargement du globe…</div>
+<button id="btnHere" class="btn primary here" hidden>Rechercher dans cette zone</button>
+<div class="attrib glass">Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a> — <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener">add a webcam</a></div>
+
+<aside id="detail" class="panel glass detail" hidden>
+  <button class="close" data-close="detail" aria-label="Fermer">✕</button>
+  <button id="dShot" class="shot" title="Voir le timelapse"><img id="dImg" alt=""><span id="dBadge"></span><span class="play-hint">▶ Timelapse</span></button>
+  <h3 id="dTitle"></h3>
+  <p id="dPlace" class="muted"></p>
+  <div id="dCats" class="chips static"></div>
+  <p id="dUpdated" class="muted small" style="margin-top:8px"></p>
+  <div class="row">
+    <select id="dGroup" aria-label="Groupe"></select>
+    <button id="dFav" class="btn primary">☆ Ajouter</button>
+  </div>
+  <div class="row">
+    <button id="dPlay" class="btn">▶ Timelapse</button>
+    <a id="dWindy" class="btn" target="_blank" rel="noopener">windy.com ↗</a>
+  </div>
+</aside>
+
+<section id="wall" class="wall" hidden>
+  <div class="wall-head">
+    <h2>▦ Mur d'images</h2>
+    <div id="groupTabs" class="tabs"></div>
+    <div class="wall-actions">
+      <span id="wallUpdated" class="muted small"></span>
+      <button id="wallRefresh" class="btn">↻ Actualiser</button>
+      <button id="wallClose" class="btn primary">🌍 Globe</button>
+    </div>
+  </div>
+  <div id="grid" class="grid"></div>
+  <p id="wallEmpty" class="empty" hidden></p>
+  <div class="attrib">Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a> — <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener">add a webcam</a></div>
+</section>
+
+<div id="player" class="modal" hidden>
+  <div class="modal-box wide">
+    <button class="close" data-close="player" aria-label="Fermer">✕</button>
+    <div class="modal-head"><strong id="pTitle"></strong><div id="pTabs" class="tabs"></div></div>
+    <div class="frame"><iframe id="pFrame" title="Lecteur webcam" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+  </div>
+</div>
+
+<div id="settings" class="modal" hidden>
+  <div class="modal-box">
+    <button class="close" data-close="settings" aria-label="Fermer">✕</button>
+    <h2>⚙︎ Réglages</h2>
+
+    <h3>Clé API Windy Webcams</h3>
+    <div class="field">
+      <input id="sKey" type="password" placeholder="Collez votre clé ici" spellcheck="false" autocapitalize="off" autocomplete="off">
+      <button id="sKeyShow" class="btn" type="button">👁</button>
+    </div>
+    <div class="row"><button id="sKeySave" class="btn primary">Enregistrer et tester</button></div>
+    <p id="sKeyMsg" class="note"></p>
+    <p class="note">La clé reste dans ce navigateur (stockage local). Elle n'est jamais écrite dans le fichier de l'app.</p>
+
+    <h3>Obtenir une clé gratuite</h3>
+    <ol class="guide">
+      <li>Ouvrez <a href="https://api.windy.com/keys" target="_blank" rel="noopener">api.windy.com/keys</a> et connectez-vous (ou créez un compte Windy gratuit).</li>
+      <li>Créez une nouvelle clé (« Create new API key ») pour le produit <strong>Webcams API</strong>, palier <strong>Free</strong>.</li>
+      <li>Dans les réglages de la clé sur Windy, autorisez le domaine d'où l'app est ouverte (Windy refuse les autres avec « Unauthorized domain »).</li>
+      <li>Copiez la clé, collez-la ci-dessus, puis cliquez « Enregistrer et tester ».</li>
+      <li>Sur l'iPhone, refaites l'étape 3 une fois : chaque appareil garde sa propre clé.</li>
+    </ol>
+    <p class="note">Palier gratuit : images en petite taille, liens d'image valables une dizaine de minutes (l'app les recharge toute seule), lecteur timelapse avec publicité.</p>
+
+    <h3>Mur d'images</h3>
+    <label class="field" style="align-items:center">Actualiser les images toutes les
+      <select id="sRefresh"><option value="2">2 min</option><option value="5">5 min</option><option value="9">9 min</option></select>
+    </label>
+
+    <h3>Favoris</h3>
+    <div class="row">
+      <button id="sExport" class="btn">⬇ Exporter (JSON)</button>
+      <button id="sImport" class="btn">⬆ Importer</button>
+      <input id="sImportFile" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p class="note">Pour passer du Mac à l'iPhone : exportez ici, envoyez-vous le fichier (AirDrop, iCloud Drive), puis importez-le sur l'autre appareil. L'import s'ajoute aux favoris existants.</p>
+
+    <p class="note" style="margin-top:20px">Imagerie satellite © Esri, Maxar, Earthstar Geographics · Recherche de lieux © OpenStreetMap (Nominatim) · Globe CesiumJS.</p>
+  </div>
+</div>
+
+<div id="toast" class="toast glass" hidden></div>
+
+<script>
+'use strict';
+
+/* ---------- Constantes et état ---------- */
+const API = 'https://api.windy.com/webcams/api/v3';
+const INCLUDE = 'categories,images,location,player,urls';
+const PAGE = 50, MAX_PAGES = 4;          // jusqu'à 200 webcams par zone
+const MAX_LAT_SPAN = 30, MAX_LON_SPAN = 60; // au-delà : demander de zoomer
+const STALE_MS = 8 * 60 * 1000;           // liens d'image Windy valables ~10 min
+const LS = { key: 'ws.key', store: 'ws.store', view: 'ws.view', cats: 'ws.cats', catList: 'ws.catList', refresh: 'ws.refresh', auto: 'ws.auto' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function load(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }
+function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+const uid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+const state = {
+  key: localStorage.getItem(LS.key) || '',
+  store: load(LS.store, null) || { groups: [{ id: 'g1', name: 'Mes favoris' }], favs: [] },
+  cats: load(LS.cats, []),
+  catList: load(LS.catList, []),
+  refreshMin: load(LS.refresh, 5),
+  auto: load(LS.auto, true),
+  cache: new Map(),   // webcamId -> { w, at }
+  area: [],
+  reqSeq: 0,
+  current: null,      // webcam ouverte dans le panneau
+  wallGroup: 'all',
+  wallAt: 0,
+  lastGroup: null,
+};
+if (!state.store.groups?.length) state.store.groups = [{ id: 'g1', name: 'Mes favoris' }];
+if (!Array.isArray(state.store.favs)) state.store.favs = [];
+const persist = () => save(LS.store, state.store);
+
+/* ---------- Petits utilitaires d'affichage ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3200);
+}
+function setStatus(msg, error = false) {
+  const s = $('#status'); s.textContent = msg; s.classList.toggle('error', error);
+}
+function ago(iso) {
+  if (!iso) return '';
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "à l'instant";
+  if (m < 60) return `il y a ${m} min`;
+  const h = Math.round(m / 60);
+  return h < 48 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`;
+}
+const imgOf = w => w?.images?.current?.preview || w?.images?.current?.thumbnail || w?.images?.current?.icon || '';
+const placeOf = o => [o?.city, o?.region, o?.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+
+/* ---------- API Windy ---------- */
+class ApiError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+async function api(path, params = {}) {
+  if (!state.key) throw new ApiError('nokey', 'Ajoutez votre clé API Windy dans les Réglages ⚙︎ pour voir les webcams.');
+  const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+  let r;
+  try { r = await fetch(`${API}${path}${[...qs].length ? '?' + qs.toString().replace(/%2C/gi, ',') : ''}`, { headers: { 'x-windy-api-key': state.key } }); }
+  catch {
+    // Windy n'envoie pas d'en-têtes CORS sur ses erreurs : une clé refusée arrive ici comme une erreur réseau.
+    throw new ApiError('net', navigator.onLine
+      ? `Windy refuse la requête depuis ${location.protocol === 'file:' ? 'un fichier local' : location.host} : la clé est invalide, ou ce domaine n'est pas autorisé dans les réglages de la clé sur api.windy.com/keys.`
+      : 'Pas de connexion Internet.');
+  }
+  if (r.status === 401 || r.status === 403) throw new ApiError('auth', 'Clé API Windy refusée. Vérifiez-la dans les Réglages ⚙︎.');
+  if (r.status === 429) throw new ApiError('quota', 'Trop de requêtes vers Windy. Patientez une minute.');
+  if (!r.ok) throw new ApiError('http', `Windy a répondu avec une erreur ${r.status}.`);
+  return r.json();
+}
+function cacheWebcam(w) { state.cache.set(Number(w.webcamId), { w, at: Date.now() }); return w; }
+async function fetchByIds(ids) {
+  const out = [];
+  for (let i = 0; i < ids.length; i += PAGE) {
+    const res = await api('/webcams', { webcamIds: ids.slice(i, i + PAGE).join(','), limit: PAGE, include: INCLUDE, lang: 'fr' });
+    (res.webcams || []).forEach(w => out.push(cacheWebcam(w)));
+  }
+  return out;
+}
+async function getWebcam(id, fresh = false) {
+  const c = state.cache.get(id);
+  if (c && !fresh && Date.now() - c.at < STALE_MS) return c.w;
+  const [w] = await fetchByIds([id]);
+  if (!w) throw new ApiError('gone', "Cette webcam n'est plus disponible sur Windy.");
+  return w;
+}
+
+/* ---------- Favoris ---------- */
+const favOf = id => state.store.favs.find(f => f.id === id);
+const groupName = gid => state.store.groups.find(g => g.id === gid)?.name || '';
+function addFav(w, gid) {
+  const id = Number(w.webcamId);
+  if (favOf(id)) return;
+  const l = w.location || {};
+  state.store.favs.push({ id, title: w.title, city: l.city || '', region: l.region || '', country: l.country || '',
+    lat: l.latitude, lon: l.longitude, group: gid, addedAt: Date.now() });
+  state.lastGroup = gid; persist(); favsChanged(id);
+  toast(`★ Ajoutée au groupe « ${groupName(gid)} »`);
+}
+function removeFav(id) {
+  state.store.favs = state.store.favs.filter(f => f.id !== id);
+  persist(); favsChanged(id);
+}
+function moveFav(id, gid) {
+  const f = favOf(id); if (!f) return;
+  f.group = gid; state.lastGroup = gid; persist();
+  if (!$('#wall').hidden) renderWall();
+}
+function newGroup() {
+  const name = (prompt('Nom du nouveau groupe (ex. « Alpes », « Dakar ») :') || '').trim();
+  if (!name) return null;
+  const g = { id: uid(), name };
+  state.store.groups.push(g); persist();
+  return g.id;
+}
+function favsChanged(id) {
+  $('#favCount').textContent = state.store.favs.length;
+  updateMarker(id);
+  if (state.current && Number(state.current.webcamId) === id) fillDetailFav();
+  if (!$('#wall').hidden) renderWall();
+}
+function groupOptions(sel) {
+  return state.store.groups.map(g => `<option value="${esc(g.id)}"${g.id === sel ? ' selected' : ''}>${esc(g.name)}</option>`).join('')
+    + '<option value="__new">＋ Nouveau groupe…</option>';
+}
+
+/* ---------- Globe (CesiumJS) ---------- */
+let viewer = null, ds = null;
+const iconCache = {};
+function pinIcon(fav) {
+  const k = 'pin' + fav;
+  if (iconCache[k]) return iconCache[k];
+  const c = document.createElement('canvas'); c.width = 52; c.height = 68;
+  const g = c.getContext('2d'); g.scale(2, 2);
+  g.beginPath(); g.moveTo(13, 33); g.bezierCurveTo(9, 28, 1, 20, 1, 12.5); g.arc(13, 12.5, 12, Math.PI, 0); g.bezierCurveTo(25, 20, 17, 28, 13, 33); g.closePath();
+  g.fillStyle = fav ? '#f59e0b' : '#0ea5e9'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#fff'; g.stroke();
+  g.fillStyle = '#fff';
+  g.fillRect(6, 9, 10.5, 7.5);
+  g.beginPath(); g.moveTo(16.5, 11.2); g.lineTo(20.5, 9); g.lineTo(20.5, 16.5); g.lineTo(16.5, 14.3); g.closePath(); g.fill();
+  return iconCache[k] = c.toDataURL();
+}
+function clusterIcon(n) {
+  const k = 'cl' + n;
+  if (iconCache[k]) return iconCache[k];
+  const r = n < 10 ? 16 : n < 50 ? 19 : 23, s = (r + 3) * 2;
+  const c = document.createElement('canvas'); c.width = s * 2; c.height = s * 2;
+  const g = c.getContext('2d'); g.scale(2, 2);
+  g.beginPath(); g.arc(s / 2, s / 2, r, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(14,165,233,.92)'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke();
+  g.fillStyle = '#fff'; g.font = '700 13px -apple-system, Helvetica, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(String(n), s / 2, s / 2 + .5);
+  return iconCache[k] = c.toDataURL();
+}
+
+function initGlobe() {
+  if (!window.Cesium) {
+    setStatus('Impossible de charger le globe : une connexion Internet est nécessaire.', true);
+    return false;
+  }
+  const imagery = new Cesium.UrlTemplateImageryProvider({
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    maximumLevel: 19, credit: 'Imagerie © Esri, Maxar, Earthstar Geographics',
+  });
+  viewer = new Cesium.Viewer('globe', {
+    baseLayer: new Cesium.ImageryLayer(imagery),
+    animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false,
+    sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false,
+    infoBox: false, selectionIndicator: false,
+    requestRenderMode: true, maximumRenderTimeChange: Infinity,
+  });
+  viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    maximumLevel: 19,
+  }));
+  viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
+  viewer.scene.globe.enableLighting = false;
+  viewer.scene.screenSpaceCameraController.minimumZoomDistance = 250;
+
+  ds = new Cesium.CustomDataSource('webcams');
+  ds.clustering.enabled = true;
+  ds.clustering.pixelRange = 34;
+  ds.clustering.minimumClusterSize = 3;
+  ds.clustering.clusterEvent.addEventListener((entities, cluster) => {
+    cluster.label.show = false;
+    cluster.billboard.show = true;
+    cluster.billboard.id = cluster.label.id;
+    cluster.billboard.image = clusterIcon(entities.length);
+    cluster.billboard.verticalOrigin = Cesium.VerticalOrigin.CENTER;
+    cluster.billboard.disableDepthTestDistance = Number.POSITIVE_INFINITY;
+  });
+  viewer.dataSources.add(ds);
+
+  const v = load(LS.view, null);
+  viewer.camera.setView({
+    destination: Cesium.Cartesian3.fromDegrees(v?.lon ?? 2.4, v?.lat ?? 46.6, v?.h ?? 2400000),
+    orientation: v ? { heading: v.heading || 0, pitch: v.pitch ?? -Cesium.Math.PI_OVER_TWO, roll: 0 } : undefined,
+  });
+
+  const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+  handler.setInputAction(ev => {
+    const picked = viewer.scene.pick(ev.position);
+    if (!Cesium.defined(picked) || !picked.id) return;
+    if (Array.isArray(picked.id)) zoomToEntities(picked.id);
+    else if (picked.id.wid) openDetail(picked.id.wid);
+  }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+  let t;
+  viewer.camera.moveEnd.addEventListener(() => {
+    saveView();
+    if (state.auto) { clearTimeout(t); t = setTimeout(loadArea, 500); }
+    else $('#btnHere').hidden = false;
+  });
+  return true;
+}
+function saveView() {
+  const c = viewer.camera.positionCartographic;
+  save(LS.view, { lon: Cesium.Math.toDegrees(c.longitude), lat: Cesium.Math.toDegrees(c.latitude), h: c.height,
+    heading: viewer.camera.heading, pitch: viewer.camera.pitch });
+}
+function zoomToEntities(list) {
+  const now = viewer.clock.currentTime;
+  const pts = list.map(e => e.position.getValue(now)).filter(Boolean);
+  if (!pts.length) return;
+  const bs = Cesium.BoundingSphere.fromPoints(pts);
+  viewer.camera.flyToBoundingSphere(bs, { duration: 1.2, offset: new Cesium.HeadingPitchRange(0, -Cesium.Math.PI_OVER_TWO, Math.max(bs.radius * 3.2, 1500)) });
+}
+function flyTo(lat, lon, h = 15000, done) {
+  viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(lon, lat, h), duration: 1.8, complete: done });
+}
+function viewRect() {
+  const r = viewer.camera.computeViewRectangle(viewer.scene.globe.ellipsoid);
+  if (!r) return null;
+  const d = Cesium.Math.toDegrees;
+  let w = d(r.west), e = d(r.east);
+  const s = d(r.south), n = d(r.north);
+  if (e < w) { // la vue chevauche l'antiméridien : on garde le côté de la caméra
+    const lon = d(viewer.camera.positionCartographic.longitude);
+    if (lon >= w) e = 180; else w = -180;
+  }
+  return { w, e, s, n };
+}
+
+function renderMarkers() {
+  if (!ds) return;
+  const shown = new Map();
+  state.area.forEach(w => { const l = w.location; if (l) shown.set(Number(w.webcamId), { lat: l.latitude, lon: l.longitude, title: w.title }); });
+  state.store.favs.forEach(f => { if (!shown.has(f.id) && f.lat != null) shown.set(f.id, { lat: f.lat, lon: f.lon, title: f.title }); });
+  ds.entities.suspendEvents();
+  ds.entities.removeAll();
+  shown.forEach((m, id) => {
+    const e = ds.entities.add({
+      id: 'w' + id, name: m.title,
+      position: Cesium.Cartesian3.fromDegrees(m.lon, m.lat),
+      billboard: { image: pinIcon(!!favOf(id)), width: 26, height: 34, verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY },
+    });
+    e.wid = id;
+  });
+  ds.entities.resumeEvents();
+  viewer.scene.requestRender();
+}
+function updateMarker(id) {
+  if (!ds) return;
+  const e = ds.entities.getById('w' + id);
+  if (e) { e.billboard.image = pinIcon(!!favOf(id)); viewer.scene.requestRender(); }
+  else renderMarkers();
+}
+
+async function loadArea() {
+  if (!viewer) return;
+  $('#btnHere').hidden = true;
+  if (!state.key) { setStatus('Ajoutez votre clé API Windy dans les Réglages ⚙︎ pour voir les webcams.', true); return; }
+  const r = viewRect();
+  if (!r) return;
+  if (r.n - r.s > MAX_LAT_SPAN || r.e - r.w > MAX_LON_SPAN) {
+    state.reqSeq++; state.area = []; renderMarkers();
+    setStatus('Zoomez sur une région ou cherchez une ville pour afficher ses webcams.');
+    return;
+  }
+  const seq = ++state.reqSeq;
+  setStatus('Recherche des webcams dans la zone…');
+  const base = { bbox: [r.n, r.e, r.s, r.w].map(x => x.toFixed(4)).join(','), limit: PAGE, include: INCLUDE, lang: 'fr',
+    sortKey: 'popularity', sortDirection: 'desc' };
+  if (state.cats.length) { base.categories = state.cats.join(','); base.categoryOperation = 'or'; }
+  try {
+    const found = []; let total = 0;
+    for (let p = 0; p < MAX_PAGES; p++) {
+      const res = await api('/webcams', { ...base, offset: p * PAGE });
+      if (seq !== state.reqSeq) return;
+      total = res.total || 0;
+      (res.webcams || []).forEach(w => found.push(cacheWebcam(w)));
+      if (found.length >= total || (res.webcams || []).length < PAGE) break;
+    }
+    state.area = found; renderMarkers();
+    const filt = state.cats.length ? ' (filtres actifs)' : '';
+    if (!total) setStatus(`Aucune webcam publique dans cette zone${filt}.`);
+    else if (found.length < total) setStatus(`${found.length} webcams les plus populaires sur ${total} dans la zone${filt}. Zoomez pour voir les autres.`);
+    else setStatus(`${total} webcam${total > 1 ? 's' : ''} dans la zone${filt}. Touchez un repère pour l'aperçu.`);
+  } catch (e) {
+    if (seq === state.reqSeq) setStatus(e.message, true);
+  }
+}
+
+/* ---------- Panneau de détail ---------- */
+async function openDetail(id) {
+  closeFloating();
+  const panel = $('#detail');
+  const f = favOf(id);
+  state.current = { webcamId: id, title: f?.title || '…' };
+  $('#dTitle').textContent = f?.title || 'Chargement…';
+  $('#dPlace').textContent = f ? placeOf(f) : '';
+  $('#dImg').removeAttribute('src'); $('#dCats').innerHTML = ''; $('#dUpdated').textContent = ''; $('#dBadge').innerHTML = '';
+  fillDetailFav();
+  panel.hidden = false;
+  try {
+    const w = await getWebcam(id);
+    if (state.current?.webcamId !== id) return;
+    state.current = w;
+    $('#dImg').src = imgOf(w);
+    $('#dImg').alt = w.title;
+    $('#dTitle').textContent = w.title;
+    $('#dPlace').textContent = placeOf(w.location);
+    $('#dCats').innerHTML = (w.categories || []).map(c => `<span class="chip">${esc(c.name)}</span>`).join('');
+    $('#dUpdated').textContent = w.status === 'inactive' ? 'Webcam hors ligne' : (w.lastUpdatedOn ? `Image mise à jour ${ago(w.lastUpdatedOn)}` : '');
+    $('#dBadge').innerHTML = w.player?.live ? '<span class="live">DIRECT</span>' : (w.status === 'inactive' ? '<span class="off">HORS LIGNE</span>' : '');
+    $('#dWindy').href = w.urls?.detail || `https://www.windy.com/webcams/${id}`;
+    fillDetailFav();
+  } catch (e) { $('#dTitle').textContent = e.message; }
+}
+function fillDetailFav() {
+  const id = Number(state.current?.webcamId);
+  const f = favOf(id);
+  const sel = f ? f.group : (state.lastGroup && state.store.groups.some(g => g.id === state.lastGroup) ? state.lastGroup : state.store.groups[0].id);
+  $('#dGroup').innerHTML = groupOptions(sel);
+  const b = $('#dFav');
+  b.textContent = f ? '★ Retirer' : '☆ Ajouter';
+  b.className = 'btn ' + (f ? 'fav' : 'primary');
+  $('#dWindy').href = state.current?.urls?.detail || `https://www.windy.com/webcams/${id}`;
+}
+$('#dGroup').addEventListener('change', e => {
+  const id = Number(state.current?.webcamId);
+  let gid = e.target.value;
+  if (gid === '__new') { gid = newGroup(); fillDetailFav(); if (!gid) return; $('#dGroup').innerHTML = groupOptions(gid); }
+  if (favOf(id)) { moveFav(id, gid); toast(`Déplacée dans « ${groupName(gid)} »`); }
+});
+$('#dFav').addEventListener('click', () => {
+  const w = state.current; if (!w?.location) return;
+  const id = Number(w.webcamId);
+  if (favOf(id)) { removeFav(id); toast('Retirée des favoris'); }
+  else addFav(w, $('#dGroup').value);
+});
+$('#dShot').addEventListener('click', () => state.current && openPlayer(Number(state.current.webcamId)));
+$('#dPlay').addEventListener('click', () => state.current && openPlayer(Number(state.current.webcamId)));
+
+/* ---------- Lecteur (timelapse Windy) ---------- */
+const PLAYERS = [['live', 'Direct'], ['day', 'Jour'], ['month', 'Mois'], ['year', 'Année'], ['lifetime', 'Tout']];
+async function openPlayer(id) {
+  let w;
+  try { w = await getWebcam(id); } catch (e) { toast(e.message); return; }
+  const avail = PLAYERS.filter(([k]) => w.player?.[k]);
+  if (!avail.length) { toast("Pas de lecteur disponible pour cette webcam."); return; }
+  $('#pTitle').textContent = w.title;
+  const show = k => {
+    $('#pFrame').src = w.player[k];
+    $('#pTabs').querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.k === k));
+  };
+  $('#pTabs').innerHTML = avail.map(([k, l]) => `<button class="tab" data-k="${k}">${l}</button>`).join('')
+    + `<a class="btn small" href="${esc(w.urls?.detail || 'https://www.windy.com/webcams/' + id)}" target="_blank" rel="noopener">windy.com ↗</a>`;
+  $('#pTabs').querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.k));
+  show(avail[0][0]);
+  $('#player').hidden = false;
+}
+function closePlayer() { $('#player').hidden = true; $('#pFrame').src = 'about:blank'; }
+
+/* ---------- Mur d'images ---------- */
+function renderWall() {
+  const { groups, favs } = state.store;
+  if (state.wallGroup !== 'all' && !groups.some(g => g.id === state.wallGroup)) state.wallGroup = 'all';
+  const count = gid => favs.filter(f => f.group === gid).length;
+  let tabs = `<button class="tab${state.wallGroup === 'all' ? ' on' : ''}" data-g="all">Toutes<span class="n">${favs.length}</span></button>`
+    + groups.map(g => `<button class="tab${state.wallGroup === g.id ? ' on' : ''}" data-g="${esc(g.id)}">${esc(g.name)}<span class="n">${count(g.id)}</span></button>`).join('')
+    + '<button class="tab" data-g="__new" title="Nouveau groupe">＋ Groupe</button>';
+  if (state.wallGroup !== 'all') tabs += '<span class="group-tools"><button class="btn small" id="gRename">Renommer</button><button class="btn small danger" id="gDelete">Supprimer</button></span>';
+  $('#groupTabs').innerHTML = tabs;
+  $('#groupTabs').querySelectorAll('.tab').forEach(t => t.onclick = () => {
+    if (t.dataset.g === '__new') { const gid = newGroup(); if (gid) state.wallGroup = gid; }
+    else state.wallGroup = t.dataset.g;
+    renderWall();
+  });
+  $('#gRename')?.addEventListener('click', renameGroup);
+  $('#gDelete')?.addEventListener('click', deleteGroup);
+
+  const list = state.wallGroup === 'all' ? favs : favs.filter(f => f.group === state.wallGroup);
+  const empty = $('#wallEmpty');
+  empty.hidden = list.length > 0;
+  empty.innerHTML = favs.length
+    ? 'Ce groupe est vide. Ouvrez une webcam sur le globe et choisissez ce groupe pour l\'y ajouter.'
+    : 'Aucune webcam favorite pour l\'instant.<br>Sur le globe, cherchez une ville, touchez un repère bleu puis « ☆ Ajouter ».';
+  $('#grid').innerHTML = list.map(f => {
+    const w = state.cache.get(f.id)?.w;
+    const src = imgOf(w);
+    const badge = w?.player?.live ? '<span class="live">DIRECT</span>' : (w?.status === 'inactive' ? '<span class="off">HORS LIGNE</span>' : '');
+    const when = w?.lastUpdatedOn ? ' · ' + ago(w.lastUpdatedOn) : '';
+    return `<article class="card" data-id="${f.id}">
+      <button class="shot" data-act="play" title="Voir le timelapse">${src ? `<img src="${esc(src)}" alt="${esc(f.title)}" loading="lazy">` : '<span class="ph">Image en attente…</span>'}${badge}</button>
+      <div class="meta"><strong title="${esc(f.title)}">${esc(f.title)}</strong><span>${esc(placeOf(f))}${esc(when)}</span></div>
+      <div class="card-actions">
+        <select data-act="group" aria-label="Groupe">${groupOptions(f.group)}</select>
+        <button class="btn small" data-act="globe" title="Voir sur le globe">🌍</button>
+        <button class="btn small danger" data-act="remove" title="Retirer des favoris">✕</button>
+      </div></article>`;
+  }).join('');
+  $('#wallUpdated').textContent = state.wallAt ? `Images du ${new Date(state.wallAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : '';
+}
+$('#grid').addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]'); if (!btn || btn.tagName === 'SELECT') return;
+  const id = Number(btn.closest('.card').dataset.id);
+  const act = btn.dataset.act;
+  if (act === 'play') openPlayer(id);
+  else if (act === 'remove') { const f = favOf(id); if (confirm(`Retirer « ${f.title} » des favoris ?`)) removeFav(id); }
+  else if (act === 'globe') {
+    const f = favOf(id); closeWall();
+    if (viewer && f.lat != null) flyTo(f.lat, f.lon, 12000, () => openDetail(id)); else openDetail(id);
+  }
+});
+$('#grid').addEventListener('change', e => {
+  if (e.target.dataset.act !== 'group') return;
+  const id = Number(e.target.closest('.card').dataset.id);
+  let gid = e.target.value;
+  if (gid === '__new') { gid = newGroup(); if (!gid) { renderWall(); return; } }
+  moveFav(id, gid); renderWall();
+});
+function renameGroup() {
+  const g = state.store.groups.find(x => x.id === state.wallGroup); if (!g) return;
+  const name = (prompt('Nouveau nom du groupe :', g.name) || '').trim();
+  if (name) { g.name = name; persist(); renderWall(); }
+}
+function deleteGroup() {
+  const { groups, favs } = state.store;
+  const g = groups.find(x => x.id === state.wallGroup); if (!g) return;
+  if (groups.length === 1) { toast('Il faut garder au moins un groupe.'); return; }
+  const n = favs.filter(f => f.group === g.id).length;
+  const target = groups.find(x => x.id !== g.id);
+  if (!confirm(`Supprimer le groupe « ${g.name} » ?` + (n ? `\nSes ${n} webcam(s) iront dans « ${target.name} ».` : ''))) return;
+  favs.forEach(f => { if (f.group === g.id) f.group = target.id; });
+  state.store.groups = groups.filter(x => x.id !== g.id);
+  state.wallGroup = 'all'; persist(); renderWall();
+}
+async function refreshWall() {
+  const ids = state.store.favs.map(f => f.id);
+  if (!ids.length) { renderWall(); return; }
+  $('#wallRefresh').disabled = true; $('#wallUpdated').textContent = 'Actualisation…';
+  try {
+    const got = await fetchByIds(ids);
+    // Met à jour les infos stockées (titre, lieu) avec la dernière version
+    got.forEach(w => { const f = favOf(Number(w.webcamId)); if (f) { f.title = w.title; f.city = w.location?.city || f.city; f.country = w.location?.country || f.country; } });
+    persist();
+    state.wallAt = Date.now();
+  } catch (e) { toast(e.message); }
+  $('#wallRefresh').disabled = false;
+  renderWall();
+}
+function openWall() {
+  closeFloating(); $('#detail').hidden = true;
+  $('#wall').hidden = false; renderWall();
+  if (Date.now() - state.wallAt > Math.min(state.refreshMin * 60000, 60000)) refreshWall();
+}
+function closeWall() { $('#wall').hidden = true; }
+setInterval(() => {
+  if (!$('#wall').hidden && document.visibilityState === 'visible' && Date.now() - state.wallAt >= state.refreshMin * 60000) refreshWall();
+}, 20000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !$('#wall').hidden && Date.now() - state.wallAt >= state.refreshMin * 60000) refreshWall();
+});
+
+/* ---------- Catégories ---------- */
+async function loadCategories() {
+  if (!state.key) { renderCats(); return; }
+  try {
+    const list = await api('/categories', { lang: 'fr' });
+    if (Array.isArray(list) && list.length) {
+      state.catList = list.map(c => ({ id: c.id, name: c.name })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      save(LS.catList, state.catList);
+    }
+  } catch { /* on garde la liste en cache */ }
+  renderCats();
+}
+function renderCats() {
+  const box = $('#cats');
+  if (!state.catList.length) {
+    box.innerHTML = `<span class="muted">${state.key ? 'Catégories indisponibles pour le moment.' : 'Ajoutez votre clé API Windy dans les Réglages pour charger les catégories.'}</span>`;
+  } else {
+    box.innerHTML = state.catList.map(c => `<button class="chip${state.cats.includes(c.id) ? ' on' : ''}" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+  }
+  const n = state.cats.length;
+  $('#filterCount').hidden = !n; $('#filterCount').textContent = n;
+}
+$('#cats').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const id = c.dataset.id;
+  state.cats = state.cats.includes(id) ? state.cats.filter(x => x !== id) : [...state.cats, id].slice(-10);
+  save(LS.cats, state.cats); renderCats(); loadArea();
+});
+$('#clearCats').addEventListener('click', () => { state.cats = []; save(LS.cats, []); renderCats(); loadArea(); });
+$('#autoLoad').checked = state.auto;
+$('#autoLoad').addEventListener('change', e => { state.auto = e.target.checked; save(LS.auto, state.auto); if (state.auto) loadArea(); });
+$('#btnHere').addEventListener('click', loadArea);
+
+/* ---------- Recherche de lieu (Nominatim / OpenStreetMap) ---------- */
+$('#searchForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('#q').value.trim(); if (!q) return;
+  const box = $('#results');
+  box.hidden = false; box.innerHTML = '<button type="button" disabled>Recherche…</button>';
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=fr&q=${encodeURIComponent(q)}`);
+    const list = await r.json();
+    if (!list.length) { box.innerHTML = '<button type="button" disabled>Aucun lieu trouvé.</button>'; return; }
+    box.innerHTML = list.map((p, i) => {
+      const [name, ...rest] = p.display_name.split(', ');
+      return `<button type="button" data-i="${i}">${esc(name)}<small>${esc(rest.join(', '))}</small></button>`;
+    }).join('');
+    box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { goToPlace(list[b.dataset.i]); box.hidden = true; $('#q').blur(); });
+  } catch { box.innerHTML = '<button type="button" disabled>Recherche indisponible (connexion ?).</button>'; }
+});
+function goToPlace(p) {
+  if (!viewer) return;
+  $('#detail').hidden = true;
+  let [s, n, w, e] = p.boundingbox.map(Number);
+  const lat = Number(p.lat), lon = Number(p.lon);
+  const minSpan = 0.06; // ~6 km : vue minimale pour voir les webcams autour
+  if (n - s < minSpan) { s = lat - minSpan / 2; n = lat + minSpan / 2; }
+  if (e - w < minSpan) { w = lon - minSpan / 2; e = lon + minSpan / 2; }
+  viewer.camera.flyTo({ destination: Cesium.Rectangle.fromDegrees(w, s, e, n), duration: 2,
+    complete: () => { if (!state.auto) loadArea(); } });
+}
+document.addEventListener('click', e => { if (!e.target.closest('#searchForm')) $('#results').hidden = true; });
+
+/* ---------- Réglages ---------- */
+function openSettings() {
+  closeFloating();
+  $('#sKey').value = state.key; $('#sKey').type = 'password';
+  $('#sKeyMsg').textContent = state.key ? 'Une clé est enregistrée sur cet appareil.' : 'Aucune clé enregistrée.';
+  $('#sRefresh').value = String(state.refreshMin);
+  $('#settings').hidden = false;
+}
+$('#sKeyShow').addEventListener('click', () => { const i = $('#sKey'); i.type = i.type === 'password' ? 'text' : 'password'; });
+$('#sKeySave').addEventListener('click', async () => {
+  const k = $('#sKey').value.trim();
+  const msg = $('#sKeyMsg');
+  state.key = k;
+  if (!k) { localStorage.removeItem(LS.key); msg.textContent = 'Clé supprimée de cet appareil.'; loadArea(); renderCats(); return; }
+  localStorage.setItem(LS.key, k);
+  msg.textContent = 'Test de la clé…';
+  try {
+    const r = await api('/webcams', { limit: 1 });
+    msg.textContent = `✅ Clé valide : ${Number(r.total || 0).toLocaleString('fr-FR')} webcams publiques accessibles.`;
+    loadCategories(); loadArea();
+  } catch (e) { msg.textContent = '❌ ' + e.message; }
+});
+$('#sRefresh').addEventListener('change', e => { state.refreshMin = Number(e.target.value); save(LS.refresh, state.refreshMin); });
+$('#sExport').addEventListener('click', () => {
+  const data = { app: 'webcam-screener', version: 1, exportedAt: new Date().toISOString(), groups: state.store.groups, favs: state.store.favs };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `webcam-screener-favoris-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(`${state.store.favs.length} favoris exportés`);
+});
+$('#sImport').addEventListener('click', () => $('#sImportFile').click());
+$('#sImportFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data.groups) || !Array.isArray(data.favs)) throw new Error();
+    const map = {};
+    data.groups.forEach(g => {
+      const name = String(g.name || 'Groupe importé').trim();
+      let ex = state.store.groups.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (!ex) { ex = { id: uid(), name }; state.store.groups.push(ex); }
+      map[g.id] = ex.id;
+    });
+    let added = 0;
+    data.favs.forEach(f => {
+      const id = Number(f.id);
+      if (!id || favOf(id)) return;
+      state.store.favs.push({ id, title: String(f.title || 'Webcam ' + id), city: f.city || '', region: f.region || '', country: f.country || '',
+        lat: Number.isFinite(+f.lat) ? +f.lat : null, lon: Number.isFinite(+f.lon) ? +f.lon : null,
+        group: map[f.group] || state.store.groups[0].id, addedAt: f.addedAt || Date.now() });
+      added++;
+    });
+    persist(); $('#favCount').textContent = state.store.favs.length; renderMarkers();
+    toast(`${added} webcam(s) importée(s)` + (added < data.favs.length ? ` (${data.favs.length - added} déjà présentes)` : ''));
+  } catch { toast("Ce fichier n'est pas un export Webcam Screener valide."); }
+});
+
+/* ---------- Navigation générale ---------- */
+function closeFloating() { $('#filters').hidden = true; $('#results').hidden = true; }
+$('#btnFilters').addEventListener('click', () => { const f = $('#filters'); const open = f.hidden; closeFloating(); $('#detail').hidden = true; f.hidden = !open; if (open) loadCategories(); });
+$('#btnWall').addEventListener('click', openWall);
+$('#wallClose').addEventListener('click', closeWall);
+$('#wallRefresh').addEventListener('click', refreshWall);
+$('#btnSettings').addEventListener('click', openSettings);
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => {
+  const id = b.dataset.close;
+  if (id === 'player') closePlayer(); else $('#' + id).hidden = true;
+  if (id === 'detail') state.current = null;
+}));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.id === 'player' ? closePlayer() : (m.hidden = true); }));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#player').hidden) closePlayer();
+  else if (!$('#settings').hidden) $('#settings').hidden = true;
+  else if (!$('#wall').hidden) closeWall();
+  else { closeFloating(); $('#detail').hidden = true; }
+});
+
+/* ---------- Démarrage ---------- */
+$('#favCount').textContent = state.store.favs.length;
+renderCats();
+if (initGlobe()) {
+  renderMarkers();
+  if (!state.key) { setStatus('Bienvenue ! Ajoutez votre clé API Windy gratuite dans les Réglages ⚙︎ pour commencer.', true); openSettings(); }
+  else { loadArea(); loadCategories(); }
+}
+</script>
+</body>
+</html>
