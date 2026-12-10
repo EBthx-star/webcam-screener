@@ -1,0 +1,122 @@
+{
+ "app": "webcam-screener",
+ "version": 1,
+ "exportedAt": "2026-12-10T12:00:00Z",
+ "groups": [
+  {
+   "id": "kw",
+   "name": "Key West"
+  },
+  {
+   "id": "ct",
+   "name": "Le Cap"
+  }
+ ],
+ "favs": [
+  {
+   "id": "mkw1",
+   "title": "Ocean Key, Key West (Skyline)",
+   "url": "https://www.skylinewebcams.com/en/webcam/united-states/florida/key-west/ocean-key.html",
+   "kind": "page",
+   "thumb": "",
+   "city": "Key West",
+   "region": "",
+   "country": "États-Unis",
+   "lat": 24.5604,
+   "lon": -81.8071,
+   "group": "kw",
+   "manual": true,
+   "addedAt": 1796916694098
+  },
+  {
+   "id": "mkw2",
+   "title": "Duval Street, Sloppy Joe's (Live Duval Street)",
+   "url": "https://liveduvalstreet.com",
+   "kind": "page",
+   "thumb": "",
+   "city": "Key West",
+   "region": "",
+   "country": "États-Unis",
+   "lat": 24.5591,
+   "lon": -81.8075,
+   "group": "kw",
+   "manual": true,
+   "addedAt": 1796916694099
+  },
+  {
+   "id": "mct1",
+   "title": "Muizenberg Beach (Skyline)",
+   "url": "https://www.youtube.com/watch?v=JkK8vMtHo24",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Le Cap",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -34.108,
+   "lon": 18.47,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1796916694100
+  },
+  {
+   "id": "mct2",
+   "title": "Cape Town (Skyline)",
+   "url": "https://www.youtube.com/watch?v=6ubKN1NL-wU",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Le Cap",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -33.906,
+   "lon": 18.42,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1796916694101
+  },
+  {
+   "id": "mct3",
+   "title": "Panorama Table Mountain (Skyline)",
+   "url": "https://www.youtube.com/watch?v=m7UshzJT7DU",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Le Cap",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -33.95,
+   "lon": 18.4,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1796916694102
+  },
+  {
+   "id": "mct4",
+   "title": "Zeekoevlei (Skyline)",
+   "url": "https://www.skylinewebcams.com/en/webcam/south-africa/western-cape/cape-town/zeekoevlei.html",
+   "kind": "page",
+   "thumb": "",
+   "city": "Le Cap",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -34.064,
+   "lon": 18.505,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1796916694103
+  },
+  {
+   "id": "mct5",
+   "title": "Strand, plage de Cape Sands (Worldcam)",
+   "url": "https://fr.worldcam.eu/webcams/africa/south-africa/35384-le-cap-strand-plage-de-cape-sands",
+   "kind": "page",
+   "thumb": "",
+   "city": "Strand",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -34.118,
+   "lon": 18.826,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1796916694104
+  }
+ ]
+}
