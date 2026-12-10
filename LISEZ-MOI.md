@@ -36,6 +36,24 @@ Il faut une **clé API YouTube** gratuite (Réglages ⚙︎ › « Clé API YouT
 
 Trouver des webcams à la main : sur YouTube, « live cam » + le lieu ; sur un site, clic droit sur l'image de la webcam › « Copier l'adresse de l'image ».
 
+## Sources affichées sur le globe
+
+Dans **⏷ Filtres › Sources**, cochez ou décochez :
+
+| Repère | Source | Couverture | Clé |
+|---|---|---|---|
+| 🔵 bleu | **Windy** : annuaire mondial (~67 000 webcams) | surtout l'Europe | clé Windy |
+| 🟡 jaune | **Caméras de trafic** en open data : TfL (Londres, ~890), Fintraffic (Finlande, ~810 stations), Caltrans (Californie) | ces trois zones | aucune |
+| 🟢 vert | **OpenStreetMap** : lieux portant un lien webcam (~10 100 dans le monde, dont ~3 200 images directes et ~230 YouTube) | inégale | aucune |
+| 🟠 orange | vos favoris Windy | | |
+| 🟣 violet | vos webcams perso (ajoutées à la main, depuis YouTube ou depuis une source ouverte) | | |
+
+Touchez un repère jaune ou vert puis **☆ Ajouter** pour la garder (elle devient une webcam perso). Les cercles gris numérotés regroupent des repères proches : touchez pour zoomer. Au plus 300 repères de sources ouvertes à la fois. La Californie n'est chargée qu'à l'échelle d'une région (fichiers lourds).
+
+L'extrait OpenStreetMap est un fichier livré avec l'app (`data/osm-webcams.json`). Pour le mettre à jour : `python3 tools/extraire-osm.py`, puis commit et push.
+
+Seules des webcams publiées volontairement par leurs propriétaires sont proposées. L'app ne recherche pas de caméras privées non protégées.
+
 ## Filtres
 
 **⏷ Filtres** : catégories Windy (plage, montagne, trafic…). Plusieurs catégories = l'une OU l'autre.

@@ -157,6 +157,11 @@
   .tips ul { margin: 4px 0 0; padding-left: 18px; }
   .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .picking #globe { cursor: crosshair; }
+  .src-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .src-list label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .src-list small { color: var(--muted); }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; border: 1.5px solid #fff; }
+  .badge-src { position: absolute; top: 8px; left: 8px; padding: 2px 7px; border-radius: 6px; color: #111; font-size: 11px; font-weight: 700; letter-spacing: .03em; }
   .yt-bar { display: flex; gap: 8px; }
   .yt-bar input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06); font-size: 16px; }
   .yt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
@@ -212,7 +217,13 @@
 </header>
 
 <section id="filters" class="panel glass filters" hidden>
-  <div class="panel-head"><strong>Catégories</strong><button class="link" id="clearCats">Tout effacer</button></div>
+  <div class="panel-head"><strong>Sources</strong></div>
+  <div class="src-list">
+    <label><input type="checkbox" data-src="windy"><span class="dot" style="background:#0ea5e9"></span> Windy <small>· annuaire mondial (clé Windy)</small></label>
+    <label><input type="checkbox" data-src="traffic"><span class="dot" style="background:#eab308"></span> Caméras de trafic <small>· open data : Londres, Finlande, Californie</small></label>
+    <label><input type="checkbox" data-src="osm"><span class="dot" style="background:#22c55e"></span> OpenStreetMap <small>· liens webcams des lieux (pages web)</small></label>
+  </div>
+  <div class="panel-head"><strong>Catégories Windy</strong><button class="link" id="clearCats">Tout effacer</button></div>
   <div id="cats" class="chips"></div>
   <p class="note">Plusieurs catégories cochées : les webcams de l'une OU l'autre sont affichées.</p>
   <label class="toggle"><input type="checkbox" id="autoLoad"> Charger automatiquement en déplaçant le globe</label>
@@ -387,7 +398,7 @@ const INCLUDE = 'categories,images,location,player,urls';
 const PAGE = 50, MAX_PAGES = 4;          // jusqu'à 200 webcams par zone
 const MAX_LAT_SPAN = 30, MAX_LON_SPAN = 60; // au-delà : demander de zoomer
 const STALE_MS = 8 * 60 * 1000;           // liens d'image Windy valables ~10 min
-const LS = { ytKey: 'ws.ytkey', ytCount: 'ws.ytcount', key: 'ws.key', store: 'ws.store', view: 'ws.view', cats: 'ws.cats', catList: 'ws.catList', refresh: 'ws.refresh', auto: 'ws.auto' };
+const LS = { sources: 'ws.sources', ytKey: 'ws.ytkey', ytCount: 'ws.ytcount', key: 'ws.key', store: 'ws.store', view: 'ws.view', cats: 'ws.cats', catList: 'ws.catList', refresh: 'ws.refresh', auto: 'ws.auto' };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -396,7 +407,8 @@ function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 const uid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 // Webcams Windy : identifiant numérique. Webcams ajoutées à la main : identifiant texte « m… ».
 const normId = v => /^\d+$/.test(String(v)) ? Number(v) : String(v);
-const isManual = id => typeof id === 'string';
+const isManual = id => typeof id === 'string' && id[0] === 'm';
+const isExt = id => typeof id === 'string' && id.startsWith('x:');
 const isHttp = u => /^https?:\/\//i.test(String(u || ''));
 
 const state = {
@@ -515,8 +527,8 @@ function groupOptions(sel) {
 /* ---------- Globe (CesiumJS) ---------- */
 let viewer = null, ds = null;
 const iconCache = {};
-const PIN_COLORS = { normal: '#0ea5e9', fav: '#f59e0b', manual: '#a855f7' };
-const pinKind = id => isManual(id) ? 'manual' : (favOf(id) ? 'fav' : 'normal');
+const PIN_COLORS = { normal: '#0ea5e9', fav: '#f59e0b', manual: '#a855f7', traffic: '#eab308', osm: '#22c55e' };
+const pinKind = id => isManual(id) ? 'manual' : isExt(id) ? (id.startsWith('x:osm') ? 'osm' : 'traffic') : (favOf(id) ? 'fav' : 'normal');
 function pinIcon(kind) {
   const k = 'pin' + kind;
   if (iconCache[k]) return iconCache[k];
@@ -536,7 +548,7 @@ function clusterIcon(n) {
   const c = document.createElement('canvas'); c.width = s * 2; c.height = s * 2;
   const g = c.getContext('2d'); g.scale(2, 2);
   g.beginPath(); g.arc(s / 2, s / 2, r, 0, Math.PI * 2);
-  g.fillStyle = 'rgba(14,165,233,.92)'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke();
+  g.fillStyle = 'rgba(30,41,59,.92)'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke();
   g.fillStyle = '#fff'; g.font = '700 13px -apple-system, Helvetica, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(String(n), s / 2, s / 2 + .5);
   return iconCache[k] = c.toDataURL();
@@ -636,6 +648,9 @@ function renderMarkers() {
   const shown = new Map();
   state.area.forEach(w => { const l = w.location; if (l) shown.set(Number(w.webcamId), { lat: l.latitude, lon: l.longitude, title: w.title }); });
   state.store.favs.forEach(f => { if (!shown.has(f.id) && f.lat != null) shown.set(f.id, { lat: f.lat, lon: f.lon, title: f.title }); });
+  // Sources ouvertes : on masque celles déjà ajoutées aux favoris (elles ont leur repère violet)
+  const added = new Set(state.store.favs.filter(f => f.manual).map(f => f.url));
+  ext.area.forEach(x => { if (!added.has(x.addUrl)) shown.set(x.id, { lat: x.lat, lon: x.lon, title: x.title }); });
   ds.entities.suspendEvents();
   ds.entities.removeAll();
   shown.forEach((m, id) => {
@@ -657,19 +672,26 @@ function updateMarker(id) {
   else renderMarkers();
 }
 
+const statusParts = { windy: '', ext: '', err: false };
+function updateStatus() {
+  setStatus([statusParts.windy, statusParts.ext].filter(Boolean).join(' · ') || 'Aucune source active : ouvrez ⏷ Filtres.', statusParts.err);
+}
 async function loadArea() {
   if (!viewer) return;
   $('#btnHere').hidden = true;
-  if (!state.key) { setStatus('Ajoutez votre clé API Windy dans les Réglages ⚙︎ pour voir les webcams.', true); return; }
   const r = viewRect();
   if (!r) return;
   if (r.n - r.s > MAX_LAT_SPAN || r.e - r.w > MAX_LON_SPAN) {
-    state.reqSeq++; state.area = []; renderMarkers();
+    state.reqSeq++; state.area = []; ext.area = []; renderMarkers();
     setStatus('Zoomez sur une région ou cherchez une ville pour afficher ses webcams.');
     return;
   }
+  loadExt(r);
+  statusParts.err = false;
+  if (!state.sources.windy) { state.reqSeq++; state.area = []; statusParts.windy = ''; renderMarkers(); updateStatus(); return; }
+  if (!state.key) { statusParts.windy = 'Windy : ajoutez votre clé dans les Réglages ⚙︎'; statusParts.err = true; updateStatus(); return; }
   const seq = ++state.reqSeq;
-  setStatus('Recherche des webcams dans la zone…');
+  statusParts.windy = 'Recherche des webcams Windy…'; updateStatus();
   const base = { bbox: [r.n, r.e, r.s, r.w].map(x => x.toFixed(4)).join(','), limit: PAGE, include: INCLUDE, lang: 'fr',
     sortKey: 'popularity', sortDirection: 'desc' };
   if (state.cats.length) { base.categories = state.cats.join(','); base.categoryOperation = 'or'; }
@@ -684,11 +706,12 @@ async function loadArea() {
     }
     state.area = found; renderMarkers();
     const filt = state.cats.length ? ' (filtres actifs)' : '';
-    if (!total) setStatus(`Aucune webcam publique dans cette zone${filt}.`);
-    else if (found.length < total) setStatus(`${found.length} webcams les plus populaires sur ${total} dans la zone${filt}. Zoomez pour voir les autres.`);
-    else setStatus(`${total} webcam${total > 1 ? 's' : ''} dans la zone${filt}. Touchez un repère pour l'aperçu.`);
+    if (!total) statusParts.windy = `Windy : aucune webcam ici${filt}`;
+    else if (found.length < total) statusParts.windy = `Windy : ${found.length} plus populaires sur ${total}${filt}, zoomez pour les autres`;
+    else statusParts.windy = `Windy : ${total} webcam${total > 1 ? 's' : ''}${filt}`;
+    updateStatus();
   } catch (e) {
-    if (seq === state.reqSeq) setStatus(e.message, true);
+    if (seq === state.reqSeq) { statusParts.windy = e.message; statusParts.err = true; updateStatus(); }
   }
 }
 
@@ -716,8 +739,25 @@ function openManualDetail(f) {
   fillDetailFav();
   $('#detail').hidden = false;
 }
+function openExtDetail(x) {
+  closeFloating();
+  state.current = { webcamId: x.id, ext: true, title: x.title, x };
+  setDetailMode(true);
+  $('#dEditRow').hidden = true;
+  const img = $('#dImg'); img.onerror = null;
+  if (x.image) img.src = bustUrl(x.image, Date.now()); else img.removeAttribute('src');
+  img.alt = x.title;
+  $('#dTitle').textContent = x.title;
+  $('#dPlace').textContent = x.place || '';
+  $('#dCats').innerHTML = `<span class="chip">${esc(x.label)}</span>`;
+  $('#dUpdated').textContent = `Source : ${x.credit}` + (x.image ? '' : ' · page web, pas d\'image directe');
+  $('#dBadge').innerHTML = `<span class="badge-src" style="background:${PIN_COLORS[pinKind(x.id)]}">${x.src === 'osm' ? 'OSM' : 'TRAFIC'}</span>`;
+  fillDetailFav();
+  $('#detail').hidden = false;
+}
 async function openDetail(id) {
   id = normId(id);
+  if (isExt(id)) { const x = ext.byId.get(id); if (x) openExtDetail(x); return; }
   const mf = isManual(id) ? favOf(id) : null;
   if (mf) return openManualDetail(mf);
   closeFloating();
@@ -749,6 +789,13 @@ async function openDetail(id) {
 const defaultGroup = () => state.lastGroup && state.store.groups.some(g => g.id === state.lastGroup) ? state.lastGroup : state.store.groups[0].id;
 function fillDetailFav() {
   const id = normId(state.current?.webcamId);
+  if (state.current?.ext) {
+    const x = state.current.x, done = state.store.favs.some(f => f.url === x.addUrl);
+    $('#dGroup').innerHTML = groupOptions(defaultGroup());
+    $('#dFav').textContent = done ? '★ Déjà ajoutée' : '☆ Ajouter'; $('#dFav').className = 'btn ' + (done ? 'fav' : 'primary');
+    $('#dWindy').href = x.page || x.addUrl;
+    return;
+  }
   const f = favOf(id);
   $('#dGroup').innerHTML = groupOptions(f ? f.group : defaultGroup());
   const b = $('#dFav');
@@ -770,6 +817,13 @@ $('#dGroup').addEventListener('change', e => {
 $('#dFav').addEventListener('click', () => {
   const w = state.current; if (!w) return;
   const id = normId(w.webcamId);
+  if (w.ext) {
+    const x = w.x;
+    if (state.store.favs.some(f => f.url === x.addUrl)) { toast('Déjà dans vos favoris (repère violet).'); return; }
+    $('#detail').hidden = true;
+    openAdd(null, { url: x.addUrl, title: x.title, lat: x.lat, lon: x.lon, thumb: x.image ? '' : '', group: $('#dGroup').value });
+    return;
+  }
   if (isManual(id)) {
     const f = favOf(id);
     if (f && confirm(`Supprimer la webcam « ${f.title} » ?\nElle a été ajoutée à la main : elle disparaîtra du globe et du mur.`)) {
@@ -812,6 +866,7 @@ function openManualPlayer(f) {
 async function openPlayer(id) {
   id = normId(id);
   if (isManual(id)) { const f = favOf(id); if (f) openManualPlayer(f); return; }
+  if (isExt(id)) { const x = ext.byId.get(id); if (x) openManualPlayer({ title: x.title, url: x.addUrl, kind: detectKind(x.addUrl) === 'youtube' ? 'youtube' : (x.image ? 'image' : 'page') }); return; }
   resetPlayer();
   let w;
   try { w = await getWebcam(id); } catch (e) { toast(e.message); return; }
@@ -1186,10 +1241,10 @@ function openAdd(editId = null, prefill = null) {
   $('#aThumb').value = f?.thumb || '';
   $('#aName').value = f?.title || '';
   $('#aPlace').value = f ? placeOf(f) : '';
-  $('#aGroup').innerHTML = groupOptions(f?.group || defaultGroup());
+  $('#aGroup').innerHTML = groupOptions(f?.group || prefill?.group || defaultGroup());
   $('#aMsg').textContent = '';
   $('#aPrev').dataset.src = '';
-  if (prefill) { $('#aUrl').value = prefill.url; $('#aName').value = prefill.title || ''; }
+  if (prefill) { $('#aUrl').value = prefill.url; $('#aName').value = prefill.title || ''; if (prefill.group === '__new') $('#aGroup').innerHTML = groupOptions(defaultGroup()); }
   if (f) { addState.lat = f.lat; addState.lon = f.lon; }
   else if (prefill?.lat != null) { addState.lat = prefill.lat; addState.lon = prefill.lon; reverseGeocode(); }
   else if (viewer) { const c = viewCenter(); addState.lat = c.lat; addState.lon = c.lon; addState.fromCenter = true; reverseGeocode(); }
@@ -1262,6 +1317,103 @@ $('#aGroup').addEventListener('change', e => {
 $('#btnAdd').addEventListener('click', () => openAdd());
 $('#fabAdd').addEventListener('click', () => openAdd());
 $('#wallAdd').addEventListener('click', () => { closeWall(); openAdd(); });
+
+/* ---------- Sources ouvertes : caméras de trafic (open data) et OpenStreetMap ---------- */
+state.sources = Object.assign({ windy: true, traffic: true, osm: true }, load(LS.sources, {}));
+const ext = { byId: new Map(), area: [], cache: {}, seq: 0, osmCache: new Map() };
+const inBox = (x, r) => x.lat >= r.s && x.lat <= r.n && x.lon >= r.w && x.lon <= r.e;
+const overlaps = (a, r) => !(a[1] < r.s || a[0] > r.n || a[3] < r.w || a[2] > r.e); // a = [sud, nord, ouest, est]
+const MAX_EXT = 300;
+
+// Chaque fournisseur : zone couverte, chargement (mis en cache pour la session)
+const TRAFFIC = [
+  { key: 'tfl', box: [51.2, 51.8, -0.6, 0.4], credit: 'Transport for London (TfL Open Data)', label: 'Caméra trafic · Londres',
+    async load() {
+      const r = await fetch('https://api.tfl.gov.uk/Place/Type/JamCam'); const list = await r.json();
+      return list.map(c => {
+        const prop = k => (c.additionalProperties || []).find(p => p.key === k)?.value;
+        if (prop('available') === 'false' || !prop('imageUrl')) return null;
+        return { id: 'x:tfl:' + c.id, title: c.commonName, lat: c.lat, lon: c.lon, image: prop('imageUrl'), page: 'https://tfl.gov.uk/traffic/status/', place: 'Londres, Royaume-Uni' };
+      }).filter(Boolean);
+    } },
+  { key: 'fi', box: [59.5, 70.2, 19.0, 31.6], credit: 'Fintraffic / digitraffic.fi (CC BY 4.0)', label: 'Caméra routière · Finlande',
+    async load() {
+      const r = await fetch('https://tie.digitraffic.fi/api/weathercam/v1/stations'); const j = await r.json();
+      return (j.features || []).map(f => {
+        const pr = f.properties || {}, preset = (pr.presets || []).find(x => x.inCollection !== false);
+        if (!preset || pr.collectionStatus === 'REMOVED_PERMANENTLY') return null;
+        const [lon, lat] = f.geometry.coordinates;
+        return { id: 'x:fi:' + pr.id, title: String(pr.name || pr.id).replace(/^\w+_/, '').replace(/_/g, ' '), lat, lon,
+          image: `https://weathercam.digitraffic.fi/${preset.id}.jpg`, page: 'https://liikennetilanne.fintraffic.fi/', place: 'Finlande' };
+      }).filter(Boolean);
+    } },
+  // Californie : un fichier par district Caltrans (≈ 2,5 Mo chacun), chargé seulement si le district est visible
+  ...[[1, [38.7, 42.0, -124.4, -122.3]], [2, [39.6, 42.0, -123.7, -119.9]], [3, [38.0, 40.6, -123.0, -119.9]], [4, [36.9, 38.9, -123.6, -121.2]],
+     [5, [34.3, 37.3, -122.4, -119.4]], [6, [34.8, 37.8, -121.3, -117.6]], [7, [33.7, 34.9, -119.5, -117.6]], [8, [33.4, 35.8, -117.8, -114.1]],
+     [9, [35.0, 38.7, -119.7, -115.6]], [10, [36.7, 38.9, -121.6, -119.2]], [11, [32.5, 33.6, -117.6, -114.4]], [12, [33.3, 34.0, -118.2, -117.4]]]
+    .map(([d, box]) => ({ key: 'ca' + d, box, maxSpan: 3, credit: 'Caltrans (California DOT)', label: 'Caméra trafic · Californie',
+      async load() {
+        const dd = String(d).padStart(2, '0');
+        const r = await fetch(`https://cwwp2.dot.ca.gov/data/d${d}/cctv/cctvStatusD${dd}.json`); const j = await r.json();
+        return (j.data || []).map(({ cctv: c }) => {
+          const img = c?.imageData?.static?.currentImageURL;
+          if (!c || c.inService === 'false' || !img || !/^https?:/.test(img)) return null;
+          return { id: `x:ca${d}:${c.index}`, title: c.location.locationName, lat: +c.location.latitude, lon: +c.location.longitude,
+            image: img, page: 'https://quickmap.dot.ca.gov/', place: [c.location.nearbyPlace, 'Californie'].filter(Boolean).join(', ') };
+        }).filter(x => x && Number.isFinite(x.lat));
+      } })),
+];
+async function trafficIn(r) {
+  const span = r.n - r.s, out = [];
+  await Promise.all(TRAFFIC.filter(t => overlaps(t.box, r) && span <= (t.maxSpan || MAX_LAT_SPAN)).map(async t => {
+    try {
+      if (!ext.cache[t.key]) ext.cache[t.key] = t.load().then(list => list.map(x => ({ ...x, src: t.key, credit: t.credit, label: t.label, addUrl: x.image })));
+      out.push(...(await ext.cache[t.key]).filter(x => inBox(x, r)));
+    } catch { delete ext.cache[t.key]; }
+  }));
+  return out;
+}
+
+// OpenStreetMap : lieux portant un lien « contact:webcam » / « webcam ». Extrait livré avec l'app
+// (data/osm-webcams.json, régénéré par tools/extraire-osm.py) : pas de serveur à interroger, filtrage local par zone.
+let osmData = null;
+async function osmIn(r) {
+  try {
+    if (!osmData) osmData = fetch('data/osm-webcams.json').then(x => { if (!x.ok) throw new Error(); return x.json(); });
+    const d = await osmData;
+    const list = d.items.filter(([lat, lon]) => lat >= r.s && lat <= r.n && lon >= r.w && lon <= r.e).map(([lat, lon, name, url, key, city]) => {
+      const kind = detectKind(url);
+      return { id: `x:osm:${key}`, src: 'osm', title: name || (city ? `Webcam · ${city}` : 'Webcam (OpenStreetMap)'), lat, lon,
+        image: kind === 'image' ? url : '', page: url, addUrl: url, place: city,
+        credit: `© contributeurs OpenStreetMap (extrait du ${new Date(d.date).toLocaleDateString('fr-FR')})`,
+        label: kind === 'youtube' ? 'Lien OSM · YouTube' : kind === 'image' ? 'Lien OSM · image' : 'Lien OSM · page web' };
+    });
+    return { list, note: '' };
+  } catch {
+    osmData = null;
+    return { list: [], note: 'OSM : extrait indisponible' + (location.protocol === 'file:' ? ' en fichier local' : '') };
+  }
+}
+async function loadExt(r) {
+  const seq = ++ext.seq;
+  if (!state.sources.traffic && !state.sources.osm) { ext.area = []; statusParts.ext = ''; renderMarkers(); updateStatus(); return; }
+  statusParts.ext = 'Sources ouvertes…'; updateStatus();
+  const [tr, os] = await Promise.all([state.sources.traffic ? trafficIn(r) : [], state.sources.osm ? osmIn(r) : { list: [], note: '' }]);
+  if (seq !== ext.seq) return;
+  const all = [...tr, ...os.list].slice(0, MAX_EXT);
+  all.forEach(x => ext.byId.set(x.id, x));
+  ext.area = all; renderMarkers();
+  const parts = [];
+  if (tr.length + os.list.length > MAX_EXT) parts.push(`${MAX_EXT} repères affichés, zoomez pour les autres`);
+  if (state.sources.traffic && tr.length) parts.push(`${tr.length} caméra${tr.length > 1 ? 's' : ''} trafic`);
+  if (state.sources.osm) parts.push(os.note || `${os.list.length} lien${os.list.length > 1 ? 's' : ''} OSM`);
+  statusParts.ext = parts.join(' · ');
+  updateStatus();
+}
+document.querySelectorAll('[data-src]').forEach(cb => {
+  cb.checked = !!state.sources[cb.dataset.src];
+  cb.addEventListener('change', () => { state.sources[cb.dataset.src] = cb.checked; save(LS.sources, state.sources); loadArea(); });
+});
 
 /* ---------- Recherche YouTube Live ---------- */
 const YT_API = 'https://www.googleapis.com/youtube/v3';
@@ -1387,7 +1539,8 @@ renderCats();
 if (initGlobe()) {
   renderMarkers();
   if (!state.key) { setStatus('Bienvenue ! Ajoutez votre clé API Windy gratuite dans les Réglages ⚙︎ pour commencer.', true); openSettings(); }
-  else { loadArea(); loadCategories(); }
+  else loadCategories();
+  loadArea();
 }
 </script>
 </body>
