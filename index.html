@@ -577,6 +577,20 @@ function initGlobe() {
   viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
   viewer.scene.globe.enableLighting = false;
   viewer.scene.screenSpaceCameraController.minimumZoomDistance = 250;
+  // Pincement au trackpad du Mac : Chrome/Firefox l'envoient comme « molette + Ctrl », Safari comme « gesture ».
+  const sscc = viewer.scene.screenSpaceCameraController, T = Cesium.CameraEventType;
+  sscc.zoomEventTypes = [T.WHEEL, T.PINCH, { eventType: T.WHEEL, modifier: Cesium.KeyboardEventModifier.CTRL }];
+  const cv = viewer.scene.canvas;
+  let gScale = 1;
+  const pinchZoom = ratio => {
+    const hgt = viewer.camera.positionCartographic.height;
+    const next = Math.min(Math.max(hgt / ratio, sscc.minimumZoomDistance), sscc.maximumZoomDistance);
+    if (next < hgt) viewer.camera.zoomIn(hgt - next); else viewer.camera.zoomOut(next - hgt);
+    viewer.scene.requestRender();
+  };
+  cv.addEventListener('gesturestart', e => { e.preventDefault(); gScale = 1; });
+  cv.addEventListener('gesturechange', e => { e.preventDefault(); if (e.scale > 0) { pinchZoom(e.scale / gScale); gScale = e.scale; } });
+  cv.addEventListener('gestureend', e => e.preventDefault());
 
   ds = new Cesium.CustomDataSource('webcams');
   ds.clustering.enabled = true;
