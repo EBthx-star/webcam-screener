@@ -144,11 +144,28 @@
   ol.guide li { margin: 4px 0; }
   .note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
 
+  .perso { position: absolute; top: 8px; left: 8px; padding: 2px 7px; border-radius: 6px; background: #9333ea; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .03em; }
+  .perso + .live, .live.second { left: 70px; }
+  .form label { display: block; margin: 14px 0 5px; font-size: 13px; color: var(--muted); }
+  .form input, .form select { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06); font-size: 16px; min-width: 0; }
+  .form .field input { width: auto; flex: 1; }
+  .form .note.warn { color: #fcd34d; }
+  .form .note.err { color: #fca5a5; }
+  .prev { margin-top: 12px; border-radius: 10px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+  .prev img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .tips { margin-top: 16px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid var(--line); font-size: 12.5px; color: #cbd5e1; }
+  .tips ul { margin: 4px 0 0; padding-left: 18px; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .picking #globe { cursor: crosshair; }
+  .fab { display: none; position: fixed; z-index: 9; right: calc(14px + var(--safe-r)); bottom: calc(64px + var(--safe-b)); width: 52px; height: 52px; border-radius: 50%;
+    align-items: center; justify-content: center; font-size: 26px; padding: 0; border: 1px solid #a855f7; background: #9333ea; color: #fff; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
   .toast { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); top: calc(76px + var(--safe-t)); padding: 10px 16px; border-radius: 10px;
     box-shadow: 0 8px 24px rgba(0,0,0,.4); max-width: calc(100vw - 30px); }
 
   @media (max-width: 720px) {
     .brand { display: none; }
+    #btnAdd { display: none; }
+    .fab { display: inline-flex; }
     .bar { gap: 6px; padding: 6px; }
     .actions .btn { padding: 8px 9px; }
     .actions .lbl { display: none; }
@@ -177,6 +194,7 @@
   <div class="actions">
     <button id="btnFilters" class="btn" title="Filtres par catégorie">⏷ <span class="lbl">Filtres</span><span id="filterCount" class="badge" hidden></span></button>
     <button id="btnWall" class="btn" title="Mur d'images">▦ <span class="lbl">Mur</span><span id="favCount" class="badge">0</span></button>
+    <button id="btnAdd" class="btn icon" title="Ajouter une webcam" aria-label="Ajouter une webcam">＋</button>
     <button id="btnSettings" class="btn icon" title="Réglages" aria-label="Réglages">⚙︎</button>
   </div>
 </header>
@@ -188,13 +206,14 @@
   <label class="toggle"><input type="checkbox" id="autoLoad"> Charger automatiquement en déplaçant le globe</label>
 </section>
 
+<button id="fabAdd" class="fab" title="Ajouter une webcam" aria-label="Ajouter une webcam">＋</button>
 <div id="status" class="status glass">Chargement du globe…</div>
 <button id="btnHere" class="btn primary here" hidden>Rechercher dans cette zone</button>
 <div class="attrib glass">Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a> — <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener">add a webcam</a></div>
 
 <aside id="detail" class="panel glass detail" hidden>
   <button class="close" data-close="detail" aria-label="Fermer">✕</button>
-  <button id="dShot" class="shot" title="Voir le timelapse"><img id="dImg" alt=""><span id="dBadge"></span><span class="play-hint">▶ Timelapse</span></button>
+  <button id="dShot" class="shot" title="Voir le timelapse"><img id="dImg" alt=""><span id="dBadge"></span><span id="dHint" class="play-hint">▶ Timelapse</span></button>
   <h3 id="dTitle"></h3>
   <p id="dPlace" class="muted"></p>
   <div id="dCats" class="chips static"></div>
@@ -207,6 +226,7 @@
     <button id="dPlay" class="btn">▶ Timelapse</button>
     <a id="dWindy" class="btn" target="_blank" rel="noopener">windy.com ↗</a>
   </div>
+  <div class="row" id="dEditRow" hidden><button id="dEdit" class="btn">✎ Modifier</button></div>
 </aside>
 
 <section id="wall" class="wall" hidden>
@@ -215,6 +235,7 @@
     <div id="groupTabs" class="tabs"></div>
     <div class="wall-actions">
       <span id="wallUpdated" class="muted small"></span>
+      <button id="wallAdd" class="btn">＋ Webcam</button>
       <button id="wallRefresh" class="btn">↻ Actualiser</button>
       <button id="wallClose" class="btn primary">🌍 Globe</button>
     </div>
@@ -228,7 +249,46 @@
   <div class="modal-box wide">
     <button class="close" data-close="player" aria-label="Fermer">✕</button>
     <div class="modal-head"><strong id="pTitle"></strong><div id="pTabs" class="tabs"></div></div>
-    <div class="frame"><iframe id="pFrame" title="Lecteur webcam" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+    <div class="frame"><iframe id="pFrame" title="Lecteur webcam" allow="autoplay; fullscreen" allowfullscreen></iframe><img id="pImg" alt="" hidden></div>
+    <p id="pNote" class="note" hidden></p>
+  </div>
+</div>
+
+<div id="addCam" class="modal" hidden>
+  <div class="modal-box form">
+    <button class="close" data-close="addCam" aria-label="Fermer">✕</button>
+    <h2 id="aTitle">＋ Ajouter une webcam</h2>
+    <label for="aUrl">Adresse de la webcam</label>
+    <input id="aUrl" type="url" inputmode="url" placeholder="https://… (vidéo YouTube, image .jpg, page web)" spellcheck="false" autocapitalize="off">
+    <p id="aKind" class="note"></p>
+    <label for="aType">Type</label>
+    <select id="aType">
+      <option value="auto">Détection automatique</option>
+      <option value="youtube">Vidéo YouTube (direct ou enregistrée)</option>
+      <option value="image">Image qui se met à jour (.jpg, .png…)</option>
+      <option value="page">Page web</option>
+    </select>
+    <div id="aThumbRow" hidden>
+      <label for="aThumb">Image d'aperçu (facultatif)</label>
+      <input id="aThumb" type="url" placeholder="Adresse d'une image de la webcam, pour le mur" spellcheck="false" autocapitalize="off">
+    </div>
+    <div id="aPrev" class="prev" hidden></div>
+    <label for="aName">Nom</label>
+    <input id="aName" placeholder="ex. Camps Bay – la plage">
+    <label for="aPlace">Lieu</label>
+    <div class="field"><input id="aPlace" placeholder="Ville, pays"><button id="aPick" class="btn" type="button">📍 Placer sur le globe</button></div>
+    <p id="aCoords" class="note"></p>
+    <label for="aGroup">Groupe</label>
+    <select id="aGroup"></select>
+    <p id="aMsg" class="note err"></p>
+    <div class="row"><button id="aCancel" class="btn" type="button">Annuler</button><button id="aSave" class="btn primary" type="button">Ajouter</button></div>
+    <div class="tips"><strong>Où trouver des webcams ?</strong>
+      <ul>
+        <li>YouTube : cherchez « live cam » + le lieu (ex. « live cam Cape Town »), puis copiez le lien de la vidéo.</li>
+        <li>Offices de tourisme, ports, stations, routes : clic droit sur l'image de la webcam › « Copier l'adresse de l'image ».</li>
+        <li>Sinon, collez l'adresse de la page : elle s'ouvrira depuis le mur.</li>
+      </ul>
+    </div>
   </div>
 </div>
 
@@ -291,6 +351,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 function load(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }
 function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 const uid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+// Webcams Windy : identifiant numérique. Webcams ajoutées à la main : identifiant texte « m… ».
+const normId = v => /^\d+$/.test(String(v)) ? Number(v) : String(v);
+const isManual = id => typeof id === 'string';
+const isHttp = u => /^https?:\/\//i.test(String(u || ''));
 
 const state = {
   key: localStorage.getItem(LS.key) || '',
@@ -397,7 +461,7 @@ function newGroup() {
 function favsChanged(id) {
   $('#favCount').textContent = state.store.favs.length;
   updateMarker(id);
-  if (state.current && Number(state.current.webcamId) === id) fillDetailFav();
+  if (state.current && normId(state.current.webcamId) === id) fillDetailFav();
   if (!$('#wall').hidden) renderWall();
 }
 function groupOptions(sel) {
@@ -408,13 +472,15 @@ function groupOptions(sel) {
 /* ---------- Globe (CesiumJS) ---------- */
 let viewer = null, ds = null;
 const iconCache = {};
-function pinIcon(fav) {
-  const k = 'pin' + fav;
+const PIN_COLORS = { normal: '#0ea5e9', fav: '#f59e0b', manual: '#a855f7' };
+const pinKind = id => isManual(id) ? 'manual' : (favOf(id) ? 'fav' : 'normal');
+function pinIcon(kind) {
+  const k = 'pin' + kind;
   if (iconCache[k]) return iconCache[k];
   const c = document.createElement('canvas'); c.width = 52; c.height = 68;
   const g = c.getContext('2d'); g.scale(2, 2);
   g.beginPath(); g.moveTo(13, 33); g.bezierCurveTo(9, 28, 1, 20, 1, 12.5); g.arc(13, 12.5, 12, Math.PI, 0); g.bezierCurveTo(25, 20, 17, 28, 13, 33); g.closePath();
-  g.fillStyle = fav ? '#f59e0b' : '#0ea5e9'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#fff'; g.stroke();
+  g.fillStyle = PIN_COLORS[kind] || PIN_COLORS.normal; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#fff'; g.stroke();
   g.fillStyle = '#fff';
   g.fillRect(6, 9, 10.5, 7.5);
   g.beginPath(); g.moveTo(16.5, 11.2); g.lineTo(20.5, 9); g.lineTo(20.5, 16.5); g.lineTo(16.5, 14.3); g.closePath(); g.fill();
@@ -479,6 +545,7 @@ function initGlobe() {
 
   const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
   handler.setInputAction(ev => {
+    if (state.picking) { pickPosition(ev.position); return; }
     const picked = viewer.scene.pick(ev.position);
     if (!Cesium.defined(picked) || !picked.id) return;
     if (Array.isArray(picked.id)) zoomToEntities(picked.id);
@@ -532,7 +599,7 @@ function renderMarkers() {
     const e = ds.entities.add({
       id: 'w' + id, name: m.title,
       position: Cesium.Cartesian3.fromDegrees(m.lon, m.lat),
-      billboard: { image: pinIcon(!!favOf(id)), width: 26, height: 34, verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+      billboard: { image: pinIcon(pinKind(id)), width: 26, height: 34, verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
         disableDepthTestDistance: Number.POSITIVE_INFINITY },
     });
     e.wid = id;
@@ -543,7 +610,7 @@ function renderMarkers() {
 function updateMarker(id) {
   if (!ds) return;
   const e = ds.entities.getById('w' + id);
-  if (e) { e.billboard.image = pinIcon(!!favOf(id)); viewer.scene.requestRender(); }
+  if (e) { e.billboard.image = pinIcon(pinKind(id)); viewer.scene.requestRender(); }
   else renderMarkers();
 }
 
@@ -583,8 +650,36 @@ async function loadArea() {
 }
 
 /* ---------- Panneau de détail ---------- */
-async function openDetail(id) {
+function setDetailMode(manual) {
+  $('#dHint').textContent = manual ? '▶ Voir' : '▶ Timelapse';
+  $('#dPlay').textContent = manual ? '▶ Voir la webcam' : '▶ Timelapse';
+  $('#dWindy').textContent = manual ? 'Source ↗' : 'windy.com ↗';
+  $('#dEditRow').hidden = !manual;
+}
+function openManualDetail(f) {
   closeFloating();
+  state.current = { webcamId: f.id, manual: true, title: f.title };
+  setDetailMode(true);
+  const m = manualMedia(f, Date.now());
+  const img = $('#dImg');
+  img.onerror = m.fallback ? () => { img.onerror = null; img.src = m.fallback; } : null;
+  if (m.thumb) img.src = m.thumb; else img.removeAttribute('src');
+  img.alt = f.title;
+  $('#dTitle').textContent = f.title;
+  $('#dPlace').textContent = placeOf(f);
+  $('#dCats').innerHTML = `<span class="chip">${KIND_LABEL[f.kind] || 'Webcam'}</span>`;
+  $('#dUpdated').textContent = `Ajoutée à la main le ${new Date(f.addedAt || Date.now()).toLocaleDateString('fr-FR')}`;
+  $('#dBadge').innerHTML = '<span class="perso">PERSO</span>' + (f.kind === 'youtube' ? '<span class="live second">YOUTUBE</span>' : '');
+  fillDetailFav();
+  $('#detail').hidden = false;
+}
+async function openDetail(id) {
+  id = normId(id);
+  const mf = isManual(id) ? favOf(id) : null;
+  if (mf) return openManualDetail(mf);
+  closeFloating();
+  setDetailMode(false);
+  $('#dImg').onerror = null;
   const panel = $('#detail');
   const f = favOf(id);
   state.current = { webcamId: id, title: f?.title || '…' };
@@ -608,34 +703,73 @@ async function openDetail(id) {
     fillDetailFav();
   } catch (e) { $('#dTitle').textContent = e.message; }
 }
+const defaultGroup = () => state.lastGroup && state.store.groups.some(g => g.id === state.lastGroup) ? state.lastGroup : state.store.groups[0].id;
 function fillDetailFav() {
-  const id = Number(state.current?.webcamId);
+  const id = normId(state.current?.webcamId);
   const f = favOf(id);
-  const sel = f ? f.group : (state.lastGroup && state.store.groups.some(g => g.id === state.lastGroup) ? state.lastGroup : state.store.groups[0].id);
-  $('#dGroup').innerHTML = groupOptions(sel);
+  $('#dGroup').innerHTML = groupOptions(f ? f.group : defaultGroup());
   const b = $('#dFav');
+  if (isManual(id)) {
+    b.textContent = '🗑 Supprimer'; b.className = 'btn danger';
+    $('#dWindy').href = f?.url || '#';
+    return;
+  }
   b.textContent = f ? '★ Retirer' : '☆ Ajouter';
   b.className = 'btn ' + (f ? 'fav' : 'primary');
   $('#dWindy').href = state.current?.urls?.detail || `https://www.windy.com/webcams/${id}`;
 }
 $('#dGroup').addEventListener('change', e => {
-  const id = Number(state.current?.webcamId);
+  const id = normId(state.current?.webcamId);
   let gid = e.target.value;
   if (gid === '__new') { gid = newGroup(); fillDetailFav(); if (!gid) return; $('#dGroup').innerHTML = groupOptions(gid); }
   if (favOf(id)) { moveFav(id, gid); toast(`Déplacée dans « ${groupName(gid)} »`); }
 });
 $('#dFav').addEventListener('click', () => {
-  const w = state.current; if (!w?.location) return;
-  const id = Number(w.webcamId);
+  const w = state.current; if (!w) return;
+  const id = normId(w.webcamId);
+  if (isManual(id)) {
+    const f = favOf(id);
+    if (f && confirm(`Supprimer la webcam « ${f.title} » ?\nElle a été ajoutée à la main : elle disparaîtra du globe et du mur.`)) {
+      removeFav(id); $('#detail').hidden = true; state.current = null; toast('Webcam supprimée');
+    }
+    return;
+  }
+  if (!w.location) return;
   if (favOf(id)) { removeFav(id); toast('Retirée des favoris'); }
   else addFav(w, $('#dGroup').value);
 });
-$('#dShot').addEventListener('click', () => state.current && openPlayer(Number(state.current.webcamId)));
-$('#dPlay').addEventListener('click', () => state.current && openPlayer(Number(state.current.webcamId)));
+$('#dShot').addEventListener('click', () => state.current && openPlayer(normId(state.current.webcamId)));
+$('#dPlay').addEventListener('click', () => state.current && openPlayer(normId(state.current.webcamId)));
+$('#dEdit').addEventListener('click', () => state.current?.manual && openAdd(normId(state.current.webcamId)));
 
 /* ---------- Lecteur (timelapse Windy) ---------- */
 const PLAYERS = [['live', 'Direct'], ['day', 'Jour'], ['month', 'Mois'], ['year', 'Année'], ['lifetime', 'Tout']];
+let playerTimer = null;
+function resetPlayer() {
+  clearInterval(playerTimer); playerTimer = null;
+  $('#pFrame').hidden = false; $('#pImg').hidden = true; $('#pImg').removeAttribute('src'); $('#pNote').hidden = true;
+}
+function openManualPlayer(f) {
+  resetPlayer();
+  const m = manualMedia(f, Date.now());
+  $('#pTitle').textContent = f.title;
+  $('#pTabs').innerHTML = `<a class="btn small" href="${esc(f.url)}" target="_blank" rel="noopener">Ouvrir la source ↗</a>`;
+  if (f.kind === 'image') {
+    $('#pFrame').hidden = true; $('#pFrame').src = 'about:blank';
+    const img = $('#pImg'); img.hidden = false; img.alt = f.title; img.src = m.thumb;
+    img.onerror = () => { $('#pNote').hidden = false; $('#pNote').textContent = "L'image ne se charge pas : l'adresse a peut-être changé, ou le site bloque l'affichage ailleurs que chez lui."; };
+    playerTimer = setInterval(() => { img.src = manualMedia(f, Date.now()).thumb; }, 30000);
+    $('#pNote').hidden = false; $('#pNote').textContent = 'Image rechargée toutes les 30 secondes.';
+  } else {
+    $('#pFrame').src = m.embed;
+    if (f.kind === 'page') { $('#pNote').hidden = false; $('#pNote').textContent = "Si la page reste blanche, le site interdit l'affichage dans une autre app : utilisez « Ouvrir la source ↗ »."; }
+  }
+  $('#player').hidden = false;
+}
 async function openPlayer(id) {
+  id = normId(id);
+  if (isManual(id)) { const f = favOf(id); if (f) openManualPlayer(f); return; }
+  resetPlayer();
   let w;
   try { w = await getWebcam(id); } catch (e) { toast(e.message); return; }
   const avail = PLAYERS.filter(([k]) => w.player?.[k]);
@@ -651,7 +785,7 @@ async function openPlayer(id) {
   show(avail[0][0]);
   $('#player').hidden = false;
 }
-function closePlayer() { $('#player').hidden = true; $('#pFrame').src = 'about:blank'; }
+function closePlayer() { resetPlayer(); $('#player').hidden = true; $('#pFrame').src = 'about:blank'; }
 
 /* ---------- Mur d'images ---------- */
 function renderWall() {
@@ -678,6 +812,20 @@ function renderWall() {
     ? 'Ce groupe est vide. Ouvrez une webcam sur le globe et choisissez ce groupe pour l\'y ajouter.'
     : 'Aucune webcam favorite pour l\'instant.<br>Sur le globe, cherchez une ville, touchez un repère bleu puis « ☆ Ajouter ».';
   $('#grid').innerHTML = list.map(f => {
+    if (isManual(f.id)) {
+      const m = manualMedia(f, state.wallAt || Date.now());
+      const fb = m.fallback ? ` data-fb="${esc(m.fallback)}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}"` : '';
+      const shot = m.thumb ? `<img src="${esc(m.thumb)}" alt="${esc(f.title)}" loading="lazy"${fb}>` : `<span class="ph">🌐 Page web : touchez pour l'ouvrir</span>`;
+      return `<article class="card" data-id="${esc(f.id)}">
+      <button class="shot" data-act="play" title="Voir la webcam">${shot}<span class="perso">PERSO</span>${f.kind === 'youtube' ? '<span class="live second">YOUTUBE</span>' : ''}</button>
+      <div class="meta"><strong title="${esc(f.title)}">${esc(f.title)}</strong><span>${esc(placeOf(f))}${placeOf(f) ? ' · ' : ''}${KIND_LABEL[f.kind] || ''}</span></div>
+      <div class="card-actions">
+        <select data-act="group" aria-label="Groupe">${groupOptions(f.group)}</select>
+        <button class="btn small" data-act="edit" title="Modifier">✎</button>
+        <button class="btn small" data-act="globe" title="Voir sur le globe">🌍</button>
+        <button class="btn small danger" data-act="remove" title="Supprimer">✕</button>
+      </div></article>`;
+    }
     const w = state.cache.get(f.id)?.w;
     const src = imgOf(w);
     const badge = w?.player?.live ? '<span class="live">DIRECT</span>' : (w?.status === 'inactive' ? '<span class="off">HORS LIGNE</span>' : '');
@@ -695,10 +843,14 @@ function renderWall() {
 }
 $('#grid').addEventListener('click', e => {
   const btn = e.target.closest('[data-act]'); if (!btn || btn.tagName === 'SELECT') return;
-  const id = Number(btn.closest('.card').dataset.id);
+  const id = normId(btn.closest('.card').dataset.id);
   const act = btn.dataset.act;
   if (act === 'play') openPlayer(id);
-  else if (act === 'remove') { const f = favOf(id); if (confirm(`Retirer « ${f.title} » des favoris ?`)) removeFav(id); }
+  else if (act === 'edit') openAdd(id);
+  else if (act === 'remove') {
+    const f = favOf(id);
+    if (confirm(isManual(id) ? `Supprimer la webcam « ${f.title} » ?\nElle a été ajoutée à la main.` : `Retirer « ${f.title} » des favoris ?`)) removeFav(id);
+  }
   else if (act === 'globe') {
     const f = favOf(id); closeWall();
     if (viewer && f.lat != null) flyTo(f.lat, f.lon, 12000, () => openDetail(id)); else openDetail(id);
@@ -706,7 +858,7 @@ $('#grid').addEventListener('click', e => {
 });
 $('#grid').addEventListener('change', e => {
   if (e.target.dataset.act !== 'group') return;
-  const id = Number(e.target.closest('.card').dataset.id);
+  const id = normId(e.target.closest('.card').dataset.id);
   let gid = e.target.value;
   if (gid === '__new') { gid = newGroup(); if (!gid) { renderWall(); return; } }
   moveFav(id, gid); renderWall();
@@ -728,13 +880,13 @@ function deleteGroup() {
   state.wallGroup = 'all'; persist(); renderWall();
 }
 async function refreshWall() {
-  const ids = state.store.favs.map(f => f.id);
-  if (!ids.length) { renderWall(); return; }
+  const ids = state.store.favs.map(f => f.id).filter(id => !isManual(id));
+  if (!ids.length) { state.wallAt = Date.now(); renderWall(); return; }
   $('#wallRefresh').disabled = true; $('#wallUpdated').textContent = 'Actualisation…';
   try {
     const got = await fetchByIds(ids);
     // Met à jour les infos stockées (titre, lieu) avec la dernière version
-    got.forEach(w => { const f = favOf(Number(w.webcamId)); if (f) { f.title = w.title; f.city = w.location?.city || f.city; f.country = w.location?.country || f.country; } });
+    got.forEach(w => { const f = favOf(normId(w.webcamId)); if (f) { f.title = w.title; f.city = w.location?.city || f.city; f.country = w.location?.country || f.country; } });
     persist();
     state.wallAt = Date.now();
   } catch (e) { toast(e.message); }
@@ -866,11 +1018,13 @@ $('#sImportFile').addEventListener('change', async e => {
     });
     let added = 0;
     data.favs.forEach(f => {
-      const id = Number(f.id);
+      const id = normId(f.id);
       if (!id || favOf(id)) return;
+      if (isManual(id) && !isHttp(f.url)) return;
       state.store.favs.push({ id, title: String(f.title || 'Webcam ' + id), city: f.city || '', region: f.region || '', country: f.country || '',
         lat: Number.isFinite(+f.lat) ? +f.lat : null, lon: Number.isFinite(+f.lon) ? +f.lon : null,
-        group: map[f.group] || state.store.groups[0].id, addedAt: f.addedAt || Date.now() });
+        group: map[f.group] || state.store.groups[0].id, addedAt: f.addedAt || Date.now(),
+        ...(isManual(id) ? { manual: true, url: String(f.url), kind: KIND_LABEL[f.kind] ? f.kind : detectKind(String(f.url)), thumb: isHttp(f.thumb) ? String(f.thumb) : '' } : {}) });
       added++;
     });
     persist(); $('#favCount').textContent = state.store.favs.length; renderMarkers();
@@ -893,11 +1047,172 @@ document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.id === 'player' ? closePlayer() : (m.hidden = true); }));
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (!$('#player').hidden) closePlayer();
+  if (state.picking) cancelPick();
+  else if (!$('#player').hidden) closePlayer();
+  else if (!$('#addCam').hidden) $('#addCam').hidden = true;
   else if (!$('#settings').hidden) $('#settings').hidden = true;
   else if (!$('#wall').hidden) closeWall();
   else { closeFloating(); $('#detail').hidden = true; }
 });
+
+/* ---------- Webcams ajoutées à la main ---------- */
+const KIND_LABEL = { youtube: 'Vidéo YouTube', image: 'Image', page: 'Page web' };
+const YT_RE = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/i;
+function detectKind(url) {
+  if (YT_RE.test(url)) return 'youtube';
+  if (/\.(jpe?g|png|gif|webp|avif)(\?|#|$)/i.test(url)) return 'image';
+  return 'page';
+}
+const bustUrl = (u, t) => u + (u.includes('?') ? '&' : '?') + '_ws=' + Math.floor(t / 1000);
+// Ce qu'il faut afficher pour une webcam manuelle : vignette, lecteur intégrable, image de secours.
+function manualMedia(f, t) {
+  if (f.kind === 'youtube') {
+    const v = (f.url.match(YT_RE) || [])[1] || '';
+    return { thumb: `https://i.ytimg.com/vi/${v}/hqdefault_live.jpg`, fallback: `https://i.ytimg.com/vi/${v}/hqdefault.jpg`,
+      embed: `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&mute=1&playsinline=1` };
+  }
+  if (f.kind === 'image') return { thumb: bustUrl(f.url, t), embed: null };
+  return { thumb: f.thumb ? bustUrl(f.thumb, t) : '', embed: f.url };
+}
+
+const addState = { editId: null, lat: null, lon: null, placeEdited: false, fromCenter: false };
+function viewCenter() {
+  const cv = viewer.scene.canvas;
+  const c = viewer.camera.pickEllipsoid(new Cesium.Cartesian2(cv.clientWidth / 2, cv.clientHeight / 2), viewer.scene.globe.ellipsoid);
+  const carto = c ? Cesium.Cartographic.fromCartesian(c) : viewer.camera.positionCartographic;
+  return { lat: Cesium.Math.toDegrees(carto.latitude), lon: Cesium.Math.toDegrees(carto.longitude) };
+}
+function addKind() {
+  const t = $('#aType').value, url = $('#aUrl').value.trim();
+  return t === 'auto' ? (url ? detectKind(url) : null) : t;
+}
+function showCoords() {
+  $('#aCoords').textContent = addState.lat == null ? 'Emplacement à choisir sur le globe.'
+    : `📍 ${addState.lat.toFixed(4)}, ${addState.lon.toFixed(4)}` + (addState.fromCenter ? ' (centre de la vue actuelle : « Placer sur le globe » pour préciser)' : '');
+}
+async function reverseGeocode() {
+  if (addState.lat == null) return;
+  const { lat, lon } = addState;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=fr&lat=${lat}&lon=${lon}`);
+    const a = (await r.json()).address || {};
+    if (addState.lat !== lat || addState.placeEdited) return;
+    const city = a.city || a.town || a.village || a.municipality || a.county || a.state || '';
+    $('#aPlace').value = [city, a.country].filter(Boolean).join(', ');
+  } catch { /* lieu à saisir à la main */ }
+}
+function updateAddForm() {
+  const url = $('#aUrl').value.trim(), kind = addKind();
+  const note = $('#aKind'); note.className = 'note';
+  if (!url) note.textContent = '';
+  else if (!isHttp(url)) { note.textContent = "L'adresse doit commencer par https://"; note.className = 'note err'; }
+  else if (kind === 'youtube' && !YT_RE.test(url)) { note.textContent = 'Lien YouTube non reconnu : copiez le lien de la vidéo elle-même.'; note.className = 'note err'; }
+  else if (/^http:/i.test(url) && location.protocol === 'https:') { note.textContent = `${KIND_LABEL[kind]} en http (non sécurisé) : Safari risque de la bloquer. Préférez une adresse en https si elle existe.`; note.className = 'note warn'; }
+  else note.textContent = `Type : ${KIND_LABEL[kind]}` + (kind === 'page' ? ' (elle s\'ouvrira depuis le mur ; ajoutez une image d\'aperçu si vous en avez une)' : '');
+  $('#aThumbRow').hidden = kind !== 'page';
+  // Aperçu
+  const prev = $('#aPrev');
+  const thumb = kind === 'page' ? $('#aThumb').value.trim() : url;
+  if (!url || !isHttp(url) || !kind || (kind === 'page' && !isHttp(thumb))) { prev.hidden = true; prev.innerHTML = ''; return; }
+  const m = manualMedia({ kind, url, thumb }, Date.now());
+  if (!m.thumb) { prev.hidden = true; return; }
+  prev.hidden = false;
+  if (prev.dataset.src === m.thumb.replace(/_ws=\d+/, '')) return;
+  prev.dataset.src = m.thumb.replace(/_ws=\d+/, '');
+  prev.innerHTML = 'Chargement de l\'aperçu…';
+  const img = new Image();
+  img.onload = () => { prev.innerHTML = ''; prev.appendChild(img); };
+  img.onerror = () => {
+    if (m.fallback && img.src !== m.fallback) { img.src = m.fallback; return; }
+    prev.textContent = "Aperçu impossible : l'image ne se charge pas depuis cette adresse.";
+  };
+  img.alt = 'Aperçu'; img.src = m.thumb;
+}
+function openAdd(editId = null) {
+  closeFloating(); $('#detail').hidden = true; cancelPick(false);
+  const f = editId != null ? favOf(editId) : null;
+  addState.editId = f ? f.id : null;
+  addState.placeEdited = !!f; addState.fromCenter = false;
+  $('#aTitle').textContent = f ? '✎ Modifier la webcam' : '＋ Ajouter une webcam';
+  $('#aSave').textContent = f ? 'Enregistrer' : 'Ajouter';
+  $('#aUrl').value = f?.url || '';
+  $('#aType').value = f?.kind || 'auto';
+  $('#aThumb').value = f?.thumb || '';
+  $('#aName').value = f?.title || '';
+  $('#aPlace').value = f ? placeOf(f) : '';
+  $('#aGroup').innerHTML = groupOptions(f?.group || defaultGroup());
+  $('#aMsg').textContent = '';
+  $('#aPrev').dataset.src = '';
+  if (f) { addState.lat = f.lat; addState.lon = f.lon; }
+  else if (viewer) { const c = viewCenter(); addState.lat = c.lat; addState.lon = c.lon; addState.fromCenter = true; reverseGeocode(); }
+  else { addState.lat = addState.lon = null; }
+  showCoords(); updateAddForm();
+  $('#addCam').hidden = false;
+  if (!f) setTimeout(() => $('#aUrl').focus(), 50);
+}
+function startPick() {
+  if (!viewer) return;
+  state.picking = true;
+  $('#addCam').hidden = true; closeWall();
+  document.body.classList.add('picking');
+  setStatus('📍 Touchez le globe à l\'endroit de la webcam (Échap pour annuler). Zoomez d\'abord si besoin.');
+}
+function cancelPick(reopen = true) {
+  if (!state.picking) return;
+  state.picking = false; document.body.classList.remove('picking');
+  setStatus('Placement annulé.');
+  if (reopen) $('#addCam').hidden = false;
+}
+function pickPosition(pos) {
+  const c = viewer.camera.pickEllipsoid(pos, viewer.scene.globe.ellipsoid);
+  if (!c) { toast('Touchez la Terre, pas le ciel.'); return; }
+  const carto = Cesium.Cartographic.fromCartesian(c);
+  addState.lat = Cesium.Math.toDegrees(carto.latitude); addState.lon = Cesium.Math.toDegrees(carto.longitude);
+  addState.fromCenter = false;
+  state.picking = false; document.body.classList.remove('picking');
+  setStatus('Emplacement choisi.');
+  if (!addState.placeEdited) $('#aPlace').value = '';
+  reverseGeocode(); showCoords();
+  $('#addCam').hidden = false;
+}
+function saveManual() {
+  const msg = $('#aMsg'); msg.textContent = '';
+  const url = $('#aUrl').value.trim(), kind = addKind();
+  if (!isHttp(url)) { msg.textContent = 'Collez une adresse qui commence par https://'; return; }
+  if (kind === 'youtube' && !YT_RE.test(url)) { msg.textContent = 'Lien YouTube non reconnu.'; return; }
+  if (addState.lat == null) { msg.textContent = 'Choisissez l\'emplacement avec « Placer sur le globe ».'; return; }
+  const thumb = $('#aThumb').value.trim();
+  if (kind === 'page' && thumb && !isHttp(thumb)) { msg.textContent = 'L\'image d\'aperçu doit commencer par https://'; return; }
+  let gid = $('#aGroup').value;
+  if (gid === '__new') { msg.textContent = 'Choisissez un groupe.'; return; }
+  const [city = '', ...rest] = $('#aPlace').value.split(',').map(x => x.trim()).filter(Boolean);
+  const data = { title: $('#aName').value.trim() || city || 'Webcam', url, kind, thumb: kind === 'page' ? thumb : '',
+    city, region: '', country: rest.join(', '), lat: addState.lat, lon: addState.lon, group: gid, manual: true };
+  let id = addState.editId;
+  if (id) Object.assign(favOf(id), data);
+  else { id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); state.store.favs.push({ id, ...data, addedAt: Date.now() }); }
+  state.lastGroup = gid; persist();
+  $('#addCam').hidden = true;
+  renderMarkers(); favsChanged(id);
+  toast(addState.editId ? 'Webcam modifiée' : `＋ Webcam ajoutée au groupe « ${groupName(gid)} »`);
+  if (!$('#wall').hidden) return;
+  if (viewer) flyTo(data.lat, data.lon, Math.min(viewer.camera.positionCartographic.height, 60000), () => openDetail(id));
+}
+$('#aUrl').addEventListener('input', updateAddForm);
+$('#aType').addEventListener('change', updateAddForm);
+$('#aThumb').addEventListener('input', updateAddForm);
+$('#aPlace').addEventListener('input', () => { addState.placeEdited = true; });
+$('#aPick').addEventListener('click', startPick);
+$('#aCancel').addEventListener('click', () => { $('#addCam').hidden = true; });
+$('#aSave').addEventListener('click', saveManual);
+$('#aGroup').addEventListener('change', e => {
+  if (e.target.value !== '__new') return;
+  const gid = newGroup();
+  e.target.innerHTML = groupOptions(gid || defaultGroup());
+});
+$('#btnAdd').addEventListener('click', () => openAdd());
+$('#fabAdd').addEventListener('click', () => openAdd());
+$('#wallAdd').addEventListener('click', () => { closeWall(); openAdd(); });
 
 /* ---------- Démarrage ---------- */
 $('#favCount').textContent = state.store.favs.length;

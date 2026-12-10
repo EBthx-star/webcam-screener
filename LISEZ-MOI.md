@@ -18,6 +18,18 @@ Sur le Mac, on peut aussi double-cliquer sur `index.html` (uniquement si la clé
 4. Touchez un repère : aperçu, catégories, bouton **☆ Ajouter** (choisissez le groupe) et **▶ Timelapse**.
 5. **▦ Mur** : vos favoris en grille, images actualisées automatiquement (2, 5 ou 9 min, dans les Réglages). Onglets par groupe, renommer / supprimer un groupe, déplacer une webcam d'un groupe à l'autre.
 
+## Ajouter une webcam à la main
+
+Pour les webcams absentes de Windy (fréquent hors d'Europe) : bouton **＋** (en haut sur Mac, bouton violet rond en bas à droite sur iPhone, ou « ＋ Webcam » sur le mur).
+
+1. Collez l'adresse : **lien YouTube** (live ou vidéo), **image** qui se met à jour (.jpg, .png…) ou **page web**. Le type est détecté et un aperçu s'affiche.
+2. Donnez un nom. Le lieu est pris au centre de la vue ; **📍 Placer sur le globe** puis touchez l'endroit exact pour préciser.
+3. Choisissez le groupe, puis **Ajouter**.
+
+Ces webcams ont un repère **violet** et un badge **PERSO**. Sur le mur : YouTube se lit dans l'app, les images se rechargent (toutes les 30 s dans le lecteur), les pages web s'ouvrent ou s'affichent si le site l'autorise. ✎ pour modifier, ✕ pour supprimer. Elles sont incluses dans l'export / import.
+
+Trouver des webcams : sur YouTube, « live cam » + le lieu ; sur un site, clic droit sur l'image de la webcam › « Copier l'adresse de l'image ».
+
 ## Filtres
 
 **⏷ Filtres** : catégories Windy (plage, montagne, trafic…). Plusieurs catégories = l'une OU l'autre.
