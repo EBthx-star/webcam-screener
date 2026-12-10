@@ -222,6 +222,8 @@
     <label><input type="checkbox" data-src="windy"><span class="dot" style="background:#0ea5e9"></span> Windy <small>· annuaire mondial (clé Windy)</small></label>
     <label><input type="checkbox" data-src="traffic"><span class="dot" style="background:#eab308"></span> Caméras de trafic <small>· open data : Londres, Finlande, Californie</small></label>
     <label><input type="checkbox" data-src="osm"><span class="dot" style="background:#22c55e"></span> OpenStreetMap <small>· liens webcams des lieux (pages web)</small></label>
+    <a id="btnWorldcam" class="btn" href="https://fr.worldcam.eu/map" target="_blank" rel="noopener" style="align-self:flex-start;margin-top:4px">🌐 Voir cette zone sur Worldcam ↗</a>
+    <small style="color:var(--muted)">Annuaire externe : une webcam qui vous plaît s'ajoute ensuite avec ＋ (copiez son lien).</small>
   </div>
   <div class="panel-head"><strong>Catégories Windy</strong><button class="link" id="clearCats">Tout effacer</button></div>
   <div id="cats" class="chips"></div>
@@ -1197,6 +1199,13 @@ function viewCenter() {
   const carto = c ? Cesium.Cartographic.fromCartesian(c) : viewer.camera.positionCartographic;
   return { lat: Cesium.Math.toDegrees(carto.latitude), lon: Cesium.Math.toDegrees(carto.longitude) };
 }
+// Lien vers la carte Worldcam centrée sur la vue (format de leur carte : /map#zoom/lat/lon)
+function worldcamUrl() {
+  const c = viewCenter(), h = viewer.camera.positionCartographic.height;
+  const z = Math.max(3, Math.min(17, Math.round(Math.log2(35e6 / Math.max(h, 1)))));
+  return `https://fr.worldcam.eu/map#${z}/${c.lat.toFixed(5)}/${c.lon.toFixed(5)}`;
+}
+$('#btnWorldcam').addEventListener('click', e => { if (viewer) e.currentTarget.href = worldcamUrl(); });
 function addKind() {
   const t = $('#aType').value, url = $('#aUrl').value.trim();
   return t === 'auto' ? (url ? detectKind(url) : null) : t;
