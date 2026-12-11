@@ -43,12 +43,12 @@ Dans **⏷ Filtres › Sources**, cochez ou décochez :
 | Repère | Source | Couverture | Clé |
 |---|---|---|---|
 | 🔵 bleu | **Windy** : annuaire mondial (~67 000 webcams) | surtout l'Europe | clé Windy |
-| 🟡 jaune | **Caméras de trafic** en open data : TfL (Londres, ~890), Fintraffic (Finlande, ~810 stations), Caltrans (Californie) | ces trois zones | aucune |
+| 🟡 jaune | **Caméras de trafic** publiées par des agences publiques (~20 000) : Londres, Finlande, Californie, New York, Illinois, Washington, Minnesota, Colorado, Iowa, Kansas, Nebraska, Massachusetts, Norvège, Hong Kong, Ottawa, Calgary, Nouvelle-Galles du Sud, Luxembourg, Lyon. Environ 4 700 diffusent de la **vidéo en direct** (badge TRAFIC · VIDÉO) | ces zones | aucune |
 | 🟢 vert | **OpenStreetMap** : lieux portant un lien webcam (~10 100 dans le monde, dont ~3 200 images directes et ~230 YouTube) | inégale | aucune |
 | 🟠 orange | vos favoris Windy | | |
 | 🟣 violet | vos webcams perso (ajoutées à la main, depuis YouTube ou depuis une source ouverte) | | |
 
-Touchez un repère jaune ou vert puis **☆ Ajouter** pour la garder (elle devient une webcam perso). Les cercles gris numérotés regroupent des repères proches : touchez pour zoomer. Au plus 300 repères de sources ouvertes à la fois. La Californie n'est chargée qu'à l'échelle d'une région (fichiers lourds).
+Touchez un repère jaune ou vert puis **☆ Ajouter** pour la garder (elle devient une webcam perso). Les cercles gris numérotés regroupent des repères proches : touchez pour zoomer. Au plus 300 repères de sources ouvertes à la fois. La Californie, New York et l'Illinois ne sont chargés qu'à l'échelle d'une région (fichiers lourds). Une caméra vidéo ajoutée aux favoris garde sa vidéo en direct (type « Vidéo en direct », flux .m3u8) ; certains flux américains ne sont visibles que depuis les États-Unis. Liste complète des sources et de leurs licences : `docs/recensement-sources.md`.
 
 L'extrait OpenStreetMap est un fichier livré avec l'app (`data/osm-webcams.json`). Pour le mettre à jour : `python3 tools/extraire-osm.py`, puis commit et push.
 

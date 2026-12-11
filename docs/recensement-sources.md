@@ -23,7 +23,7 @@ Licences :
 - **≈** : licence ouverte probable, non relue.
 - **?** : flux interne non documenté, utilisé par le site de l'agence lui-même. On crédite l'agence et on renvoie vers son site.
 
-## Lot 1 — Direct, sans clé (≈ 16 200 caméras)
+## Lot 1 — Direct, sans clé (≈ 16 200 caméras) — ✅ intégré le 11/12/2026, sauf Singapour
 
 | Source | Caméras | Vidéo en direct | Licence |
 |---|---|---|---|
@@ -42,7 +42,7 @@ Licences :
 | Nouvelle-Galles du Sud — Live Traffic | 253 | — | ≈ CC BY 4.0 |
 | Calgary | 218 | — | ≈ OGL Calgary |
 | Luxembourg — CITA | 96 | — | ✔ CC0 |
-| Singapour — LTA | ~90 (8 au moment du test) | — | ✔ Singapore Open Data |
+| Singapour — LTA | ~90 (8 au moment du test) | — | ✔ Singapore Open Data — non intégré : l'adresse de chaque image change toutes les minutes, un favori resterait figé |
 | Lyon — CRITER | 15 | — | ≈ Licence Ouverte |
 
 Les flux CARS (CO, IA, KS, MN, NE, MA) ont tous le même format, donc un seul lecteur les couvre. Les flux vidéo HLS autorisent la lecture depuis un autre site : il faudra ajouter la bibliothèque hls.js au lecteur pour les afficher.

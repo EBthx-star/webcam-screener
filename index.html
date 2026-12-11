@@ -137,7 +137,7 @@
   .modal-box h2 { margin: 0 0 12px; font-size: 18px; }
   .modal-box h3 { margin: 20px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
   .frame { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
-  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .frame iframe, .frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
   .field { display: flex; gap: 8px; }
   .field input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06); font-size: 16px; }
   ol.guide { padding-left: 20px; margin: 6px 0; color: #cbd5e1; }
@@ -220,7 +220,7 @@
   <div class="panel-head"><strong>Sources</strong></div>
   <div class="src-list">
     <label><input type="checkbox" data-src="windy"><span class="dot" style="background:#0ea5e9"></span> Windy <small>· annuaire mondial (clé Windy)</small></label>
-    <label><input type="checkbox" data-src="traffic"><span class="dot" style="background:#eab308"></span> Caméras de trafic <small>· open data : Londres, Finlande, Californie</small></label>
+    <label><input type="checkbox" data-src="traffic"><span class="dot" style="background:#eab308"></span> Caméras de trafic <small>· open data : Amérique du Nord, Europe, Hong Kong, Australie</small></label>
     <label><input type="checkbox" data-src="osm"><span class="dot" style="background:#22c55e"></span> OpenStreetMap <small>· liens webcams des lieux (pages web)</small></label>
     <a id="btnWorldcam" class="btn" href="https://fr.worldcam.eu/map" target="_blank" rel="noopener" style="align-self:flex-start;margin-top:4px">🌐 Voir cette zone sur Worldcam ↗</a>
     <small style="color:var(--muted)">Annuaire externe : une webcam qui vous plaît s'ajoute ensuite avec ＋ (copiez son lien).</small>
@@ -238,7 +238,7 @@
 
 <aside id="detail" class="panel glass detail" hidden>
   <button class="close" data-close="detail" aria-label="Fermer">✕</button>
-  <button id="dShot" class="shot" title="Voir le timelapse"><img id="dImg" alt=""><span id="dBadge"></span><span id="dHint" class="play-hint">▶ Timelapse</span></button>
+  <button id="dShot" class="shot" title="Voir le timelapse"><img id="dImg" alt="" referrerpolicy="no-referrer"><span id="dBadge"></span><span id="dHint" class="play-hint">▶ Timelapse</span></button>
   <h3 id="dTitle"></h3>
   <p id="dPlace" class="muted"></p>
   <div id="dCats" class="chips static"></div>
@@ -288,7 +288,7 @@
   <div class="modal-box wide">
     <button class="close" data-close="player" aria-label="Fermer">✕</button>
     <div class="modal-head"><strong id="pTitle"></strong><div id="pTabs" class="tabs"></div></div>
-    <div class="frame"><iframe id="pFrame" title="Lecteur webcam" allow="autoplay; fullscreen" allowfullscreen></iframe><img id="pImg" alt="" hidden></div>
+    <div class="frame"><iframe id="pFrame" title="Lecteur webcam" allow="autoplay; fullscreen" allowfullscreen></iframe><video id="pVideo" muted playsinline controls hidden></video><img id="pImg" alt="" referrerpolicy="no-referrer" hidden></div>
     <p id="pNote" class="note" hidden></p>
   </div>
 </div>
@@ -306,6 +306,7 @@
       <option value="auto">Détection automatique</option>
       <option value="youtube">Vidéo YouTube (direct ou enregistrée)</option>
       <option value="image">Image qui se met à jour (.jpg, .png…)</option>
+      <option value="video">Vidéo en direct (flux .m3u8)</option>
       <option value="page">Page web</option>
     </select>
     <div id="aThumbRow" hidden>
@@ -751,7 +752,7 @@ function openManualDetail(f) {
   $('#dPlace').textContent = placeOf(f);
   $('#dCats').innerHTML = `<span class="chip">${KIND_LABEL[f.kind] || 'Webcam'}</span>`;
   $('#dUpdated').textContent = `Ajoutée à la main le ${new Date(f.addedAt || Date.now()).toLocaleDateString('fr-FR')}`;
-  $('#dBadge').innerHTML = '<span class="perso">PERSO</span>' + (f.kind === 'youtube' ? '<span class="live second">YOUTUBE</span>' : '');
+  $('#dBadge').innerHTML = '<span class="perso">PERSO</span>' + (f.kind === 'youtube' ? '<span class="live second">YOUTUBE</span>' : f.kind === 'video' ? '<span class="live second">DIRECT</span>' : '');
   fillDetailFav();
   $('#detail').hidden = false;
 }
@@ -767,7 +768,8 @@ function openExtDetail(x) {
   $('#dPlace').textContent = x.place || '';
   $('#dCats').innerHTML = `<span class="chip">${esc(x.label)}</span>`;
   $('#dUpdated').textContent = `Source : ${x.credit}` + (x.image ? '' : ' · page web, pas d\'image directe');
-  $('#dBadge').innerHTML = `<span class="badge-src" style="background:${PIN_COLORS[pinKind(x.id)]}">${x.src === 'osm' ? 'OSM' : 'TRAFIC'}</span>`;
+  $('#dBadge').innerHTML = `<span class="badge-src" style="background:${PIN_COLORS[pinKind(x.id)]}">${x.src === 'osm' ? 'OSM' : x.video ? 'TRAFIC · VIDÉO' : 'TRAFIC'}</span>`;
+  if (x.video) $('#dUpdated').textContent += ' · vidéo en direct : ▶ Voir';
   fillDetailFav();
   $('#detail').hidden = false;
 }
@@ -837,7 +839,7 @@ $('#dFav').addEventListener('click', () => {
     const x = w.x;
     if (state.store.favs.some(f => f.url === x.addUrl)) { toast('Déjà dans vos favoris (repère violet).'); return; }
     $('#detail').hidden = true;
-    openAdd(null, { url: x.addUrl, title: x.title, lat: x.lat, lon: x.lon, thumb: x.image ? '' : '', group: $('#dGroup').value });
+    openAdd(null, { url: x.addUrl, title: x.title, lat: x.lat, lon: x.lon, thumb: x.video ? x.image : '', group: $('#dGroup').value });
     return;
   }
   if (isManual(id)) {
@@ -857,17 +859,54 @@ $('#dEdit').addEventListener('click', () => state.current?.manual && openAdd(nor
 
 /* ---------- Lecteur (timelapse Windy) ---------- */
 const PLAYERS = [['live', 'Direct'], ['day', 'Jour'], ['month', 'Mois'], ['year', 'Année'], ['lifetime', 'Tout']];
-let playerTimer = null;
+let playerTimer = null, hlsInst = null, hlsLib = null, playTok = 0;
 function resetPlayer() {
-  clearInterval(playerTimer); playerTimer = null;
+  clearInterval(playerTimer); playerTimer = null; playTok++;
+  if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
+  const v = $('#pVideo'); v.pause(); v.removeAttribute('src'); v.load(); v.hidden = true; v.onerror = null;
   $('#pFrame').hidden = false; $('#pImg').hidden = true; $('#pImg').removeAttribute('src'); $('#pNote').hidden = true;
+}
+const loadHls = () => hlsLib ||= new Promise((ok, ko) => {
+  const sc = document.createElement('script');
+  sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+  sc.onload = () => ok(window.Hls); sc.onerror = () => { hlsLib = null; ko(new Error('hls.js')); };
+  document.head.appendChild(sc);
+});
+async function playHls(url, onFail) {
+  const tok = ++playTok;
+  const old = $('#pVideo'), v = old.cloneNode(false); old.replaceWith(v);   // lecteur neuf à chaque ouverture
+  v.hidden = false;
+  let Hls = null;
+  if (window.MediaSource || window.ManagedMediaSource) { try { Hls = await loadHls(); } catch { /* lecture native */ } }
+  if (tok !== playTok) return;                                             // lecteur fermé entre-temps
+  if (Hls?.isSupported()) {
+    hlsInst = new Hls(); hlsInst.loadSource(url); hlsInst.attachMedia(v);
+    let retried = false;   // une coupure passagère : on réessaie une fois avant d'abandonner
+    hlsInst.on(Hls.Events.ERROR, (_, d) => {
+      if (!d.fatal || tok !== playTok) return;
+      if (!retried && d.type === Hls.ErrorTypes.NETWORK_ERROR) { retried = true; hlsInst.startLoad(); return; }
+      if (!retried && d.type === Hls.ErrorTypes.MEDIA_ERROR) { retried = true; hlsInst.recoverMediaError(); return; }
+      onFail();
+    });
+  } else if (v.canPlayType('application/vnd.apple.mpegurl')) { v.onerror = () => tok === playTok && onFail(); v.src = url; }
+  else return onFail();
+  v.play().catch(() => {});
 }
 function openManualPlayer(f) {
   resetPlayer();
   const m = manualMedia(f, Date.now());
   $('#pTitle').textContent = f.title;
   $('#pTabs').innerHTML = `<a class="btn small" href="${esc(f.url)}" target="_blank" rel="noopener">Ouvrir la source ↗</a>`;
-  if (f.kind === 'image') {
+  if (f.kind === 'video') {
+    $('#pFrame').hidden = true; $('#pFrame').src = 'about:blank';
+    $('#pNote').hidden = false; $('#pNote').textContent = 'Vidéo en direct, sans le son.';
+    playHls(f.url, () => {
+      if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
+      $('#pVideo').hidden = true;
+      $('#pNote').textContent = "Le flux vidéo ne répond pas (certains sont réservés aux visiteurs des États-Unis)." + (m.thumb ? ' Dernière image affichée.' : '');
+      if (m.thumb) { const img = $('#pImg'); img.hidden = false; img.alt = f.title; img.src = m.thumb; }
+    });
+  } else if (f.kind === 'image') {
     $('#pFrame').hidden = true; $('#pFrame').src = 'about:blank';
     const img = $('#pImg'); img.hidden = false; img.alt = f.title; img.src = m.thumb;
     img.onerror = () => { $('#pNote').hidden = false; $('#pNote').textContent = "L'image ne se charge pas : l'adresse a peut-être changé, ou le site bloque l'affichage ailleurs que chez lui."; };
@@ -882,7 +921,12 @@ function openManualPlayer(f) {
 async function openPlayer(id) {
   id = normId(id);
   if (isManual(id)) { const f = favOf(id); if (f) openManualPlayer(f); return; }
-  if (isExt(id)) { const x = ext.byId.get(id); if (x) openManualPlayer({ title: x.title, url: x.addUrl, kind: detectKind(x.addUrl) === 'youtube' ? 'youtube' : (x.image ? 'image' : 'page') }); return; }
+  if (isExt(id)) {
+    const x = ext.byId.get(id);
+    if (x) openManualPlayer({ title: x.title, url: x.addUrl, thumb: x.video ? x.image : '',
+      kind: x.video ? 'video' : detectKind(x.addUrl) === 'youtube' ? 'youtube' : (x.image ? 'image' : 'page') });
+    return;
+  }
   resetPlayer();
   let w;
   try { w = await getWebcam(id); } catch (e) { toast(e.message); return; }
@@ -929,9 +973,9 @@ function renderWall() {
     if (isManual(f.id)) {
       const m = manualMedia(f, state.wallAt || Date.now());
       const fb = m.fallback ? ` data-fb="${esc(m.fallback)}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}"` : '';
-      const shot = m.thumb ? `<img src="${esc(m.thumb)}" alt="${esc(f.title)}" loading="lazy"${fb}>` : `<span class="ph">🌐 Page web : touchez pour l'ouvrir</span>`;
+      const shot = m.thumb ? `<img src="${esc(m.thumb)}" alt="${esc(f.title)}" loading="lazy" referrerpolicy="no-referrer"${fb}>` : `<span class="ph">🌐 Page web : touchez pour l'ouvrir</span>`;
       return `<article class="card" data-id="${esc(f.id)}">
-      <button class="shot" data-act="play" title="Voir la webcam">${shot}<span class="perso">PERSO</span>${f.kind === 'youtube' ? '<span class="live second">YOUTUBE</span>' : ''}</button>
+      <button class="shot" data-act="play" title="Voir la webcam">${shot}<span class="perso">PERSO</span>${f.kind === 'youtube' ? '<span class="live second">YOUTUBE</span>' : f.kind === 'video' ? '<span class="live second">DIRECT</span>' : ''}</button>
       <div class="meta"><strong title="${esc(f.title)}">${esc(f.title)}</strong><span>${esc(placeOf(f))}${placeOf(f) ? ' · ' : ''}${KIND_LABEL[f.kind] || ''}</span></div>
       <div class="card-actions">
         <select data-act="group" aria-label="Groupe">${groupOptions(f.group)}</select>
@@ -1173,10 +1217,11 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Webcams ajoutées à la main ---------- */
-const KIND_LABEL = { youtube: 'Vidéo YouTube', image: 'Image', page: 'Page web' };
+const KIND_LABEL = { youtube: 'Vidéo YouTube', image: 'Image', page: 'Page web', video: 'Vidéo en direct' };
 const YT_RE = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/i;
 function detectKind(url) {
   if (YT_RE.test(url)) return 'youtube';
+  if (/\.m3u8(\?|#|$)/i.test(url)) return 'video';
   if (/\.(jpe?g|png|gif|webp|avif)(\?|#|$)/i.test(url)) return 'image';
   return 'page';
 }
@@ -1189,6 +1234,7 @@ function manualMedia(f, t) {
       embed: `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&mute=1&playsinline=1` };
   }
   if (f.kind === 'image') return { thumb: bustUrl(f.url, t), embed: null };
+  if (f.kind === 'video') return { thumb: f.thumb ? bustUrl(f.thumb, t) : '', embed: null, hls: f.url };
   return { thumb: f.thumb ? bustUrl(f.thumb, t) : '', embed: f.url };
 }
 
@@ -1232,19 +1278,20 @@ function updateAddForm() {
   else if (!isHttp(url)) { note.textContent = "L'adresse doit commencer par https://"; note.className = 'note err'; }
   else if (kind === 'youtube' && !YT_RE.test(url)) { note.textContent = 'Lien YouTube non reconnu : copiez le lien de la vidéo elle-même.'; note.className = 'note err'; }
   else if (/^http:/i.test(url) && location.protocol === 'https:') { note.textContent = `${KIND_LABEL[kind]} en http (non sécurisé) : Safari risque de la bloquer. Préférez une adresse en https si elle existe.`; note.className = 'note warn'; }
-  else note.textContent = `Type : ${KIND_LABEL[kind]}` + (kind === 'page' ? ' (elle s\'ouvrira depuis le mur ; ajoutez une image d\'aperçu si vous en avez une)' : '');
-  $('#aThumbRow').hidden = kind !== 'page';
+  else note.textContent = `Type : ${KIND_LABEL[kind]}` + (kind === 'page' ? ' (elle s\'ouvrira depuis le mur ; ajoutez une image d\'aperçu si vous en avez une)' : kind === 'video' ? ' (ajoutez une image d\'aperçu pour le mur si vous en avez une)' : '');
+  const withThumb = kind === 'page' || kind === 'video';
+  $('#aThumbRow').hidden = !withThumb;
   // Aperçu
   const prev = $('#aPrev');
-  const thumb = kind === 'page' ? $('#aThumb').value.trim() : url;
-  if (!url || !isHttp(url) || !kind || (kind === 'page' && !isHttp(thumb))) { prev.hidden = true; prev.innerHTML = ''; return; }
+  const thumb = withThumb ? $('#aThumb').value.trim() : url;
+  if (!url || !isHttp(url) || !kind || (withThumb && !isHttp(thumb))) { prev.hidden = true; prev.innerHTML = ''; return; }
   const m = manualMedia({ kind, url, thumb }, Date.now());
   if (!m.thumb) { prev.hidden = true; return; }
   prev.hidden = false;
   if (prev.dataset.src === m.thumb.replace(/_ws=\d+/, '')) return;
   prev.dataset.src = m.thumb.replace(/_ws=\d+/, '');
   prev.innerHTML = 'Chargement de l\'aperçu…';
-  const img = new Image();
+  const img = new Image(); img.referrerPolicy = 'no-referrer';
   img.onload = () => { prev.innerHTML = ''; prev.appendChild(img); };
   img.onerror = () => {
     if (m.fallback && img.src !== m.fallback) { img.src = m.fallback; return; }
@@ -1267,7 +1314,7 @@ function openAdd(editId = null, prefill = null) {
   $('#aGroup').innerHTML = groupOptions(f?.group || prefill?.group || defaultGroup());
   $('#aMsg').textContent = '';
   $('#aPrev').dataset.src = '';
-  if (prefill) { $('#aUrl').value = prefill.url; $('#aName').value = prefill.title || ''; if (prefill.group === '__new') $('#aGroup').innerHTML = groupOptions(defaultGroup()); }
+  if (prefill) { $('#aUrl').value = prefill.url; $('#aName').value = prefill.title || ''; if (prefill.thumb) $('#aThumb').value = prefill.thumb; if (prefill.group === '__new') $('#aGroup').innerHTML = groupOptions(defaultGroup()); }
   if (f) { addState.lat = f.lat; addState.lon = f.lon; }
   else if (prefill?.lat != null) { addState.lat = prefill.lat; addState.lon = prefill.lon; reverseGeocode(); }
   else if (viewer) { const c = viewCenter(); addState.lat = c.lat; addState.lon = c.lon; addState.fromCenter = true; reverseGeocode(); }
@@ -1308,11 +1355,11 @@ function saveManual() {
   if (kind === 'youtube' && !YT_RE.test(url)) { msg.textContent = 'Lien YouTube non reconnu.'; return; }
   if (addState.lat == null) { msg.textContent = 'Choisissez l\'emplacement avec « Placer sur le globe ».'; return; }
   const thumb = $('#aThumb').value.trim();
-  if (kind === 'page' && thumb && !isHttp(thumb)) { msg.textContent = 'L\'image d\'aperçu doit commencer par https://'; return; }
+  if ((kind === 'page' || kind === 'video') && thumb && !isHttp(thumb)) { msg.textContent = 'L\'image d\'aperçu doit commencer par https://'; return; }
   let gid = $('#aGroup').value;
   if (gid === '__new') { msg.textContent = 'Choisissez un groupe.'; return; }
   const [city = '', ...rest] = $('#aPlace').value.split(',').map(x => x.trim()).filter(Boolean);
-  const data = { title: $('#aName').value.trim() || city || 'Webcam', url, kind, thumb: kind === 'page' ? thumb : '',
+  const data = { title: $('#aName').value.trim() || city || 'Webcam', url, kind, thumb: kind === 'page' || kind === 'video' ? thumb : '',
     city, region: '', country: rest.join(', '), lat: addState.lat, lon: addState.lon, group: gid, manual: true };
   let id = addState.editId;
   if (id) Object.assign(favOf(id), data);
@@ -1385,12 +1432,114 @@ const TRAFFIC = [
             image: img, page: 'https://quickmap.dot.ca.gov/', place: [c.location.nearbyPlace, 'Californie'].filter(Boolean).join(', ') };
         }).filter(x => x && Number.isFinite(x.lat));
       } })),
+  // --- Lot 1 : listes publiques lisibles directement depuis le navigateur (vérifiées le 11/12/2026) ---
+  // Plateforme CARS (même format pour 6 États) : une entrée par vue de caméra, vidéo HLS quand elle existe
+  ...[['mn', 'Minnesota', [43.3, 49.2, -97.4, -89.5], 'MnDOT (511mn.org)', 'https://511mn.org/'],
+      ['co', 'Colorado', [36.8, 41.2, -109.2, -102.0], 'CDOT (COtrip.org)', 'https://www.cotrip.org/'],
+      ['ia', 'Iowa', [40.2, 43.6, -96.7, -90.0], 'Iowa DOT (511ia.org)', 'https://511ia.org/'],
+      ['ks', 'Kansas', [36.8, 40.2, -102.2, -94.0], 'KDOT (KanDrive)', 'https://www.kandrive.gov/'],
+      ['ne', 'Nebraska', [39.8, 43.2, -104.2, -95.6], 'NDOT (511 Nebraska)', 'https://511.nebraska.gov/'],
+      ['ma', 'Massachusetts', [41.3, 43.0, -73.6, -69.8], 'MassDOT (Mass511)', 'https://mass511.com/']]
+    .map(([st, name, box, credit, page]) => ({ key: 'cars-' + st, box, credit, label: `Caméra trafic · ${name}`,
+      async load() { return carsItems(st, await getJSON(`https://${st}tg.carsprogram.org/cameras_v1/api/cameras`), `${name}, États-Unis`, page); } })),
+  { key: 'ny', box: [40.3, 45.2, -80.0, -71.7], maxSpan: 6, credit: '511NY (NYSDOT, NYC DOT)', label: 'Caméra trafic · New York',
+    async load() {
+      const j = await getJSON('https://api-511x-nysdot.carsprogram.org/cameras/map-features');
+      return carsItems('ny', (j.features || []).filter(f => f.properties?.cameraOwner !== 'Ministry of Transport Ontario').map(f => ({ ...f.properties,
+        location: { latitude: f.geometry.coordinates[1], longitude: f.geometry.coordinates[0] } })), 'New York, États-Unis', 'https://511ny.org/');
+    } },
+  { key: 'il', box: [37.6, 42.7, -91.6, -87.3], maxSpan: 6, credit: 'IDOT / Travel Midwest (CC BY-SA 2.0)', label: 'Caméra trafic · Illinois',
+    async load() {
+      const base = 'https://services2.arcgis.com/aIrBD8yn1TDTEXoz/ArcGIS/rest/services/TrafficCamerasTM_Public/FeatureServer/0/query?where=1%3D1&outFields=OBJECTID,CameraLocation,CameraDirection,SnapShot,TooOld&f=geojson&resultRecordCount=1000&resultOffset=';
+      const pages = await Promise.all([0, 1000, 2000, 3000, 4000].map(o => getJSON(base + o)));
+      return pages.flatMap(pg => pg.features || []).map(f => {
+        const pr = f.properties;
+        if (pr.TooOld === 'true' || !httpsUrl(pr.SnapShot)) return null;
+        return { id: 'x:il:' + pr.OBJECTID, title: pr.CameraLocation + (pr.CameraDirection ? ` (${pr.CameraDirection})` : ''),
+          lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], image: httpsUrl(pr.SnapShot), page: 'https://www.travelmidwest.com/', place: 'Illinois, États-Unis' };
+      }).filter(Boolean);
+    } },
+  { key: 'wa', box: [45.1, 49.2, -124.5, -116.9], credit: 'WSDOT (Washington State DOT)', label: 'Caméra trafic · Washington',
+    async load() {
+      const j = await getJSON('https://data.wsdot.wa.gov/arcgis/rest/services/TravelInformation/TravelInfoCamerasWeather/FeatureServer/0/query?where=1%3D1&outFields=OBJECTID,CameraTitle,ImageURL&outSR=4326&f=geojson');
+      return (j.features || []).filter(f => httpsUrl(f.properties.ImageURL)).map(f => ({ id: 'x:wa:' + f.properties.OBJECTID, title: f.properties.CameraTitle,
+        lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], image: httpsUrl(f.properties.ImageURL), page: 'https://wsdot.com/travel/real-time/map/', place: 'Washington, États-Unis' }));
+    } },
+  { key: 'hk', box: [22.0, 22.7, 113.7, 114.5], credit: 'Transport Department, DATA.GOV.HK', label: 'Caméra trafic · Hong Kong',
+    async load() {
+      const r = await fetch('https://static.data.gov.hk/td/traffic-snapshot-images/code/Traffic_Camera_Locations_En.xml');
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/xml');
+      const t = (n, k) => n.getElementsByTagName(k)[0]?.textContent?.trim() || '';
+      return [...doc.getElementsByTagName('image')].map(n => ({ id: 'x:hk:' + t(n, 'key'), title: t(n, 'description').replace(/\s*\[[^\]]+\]$/, ''),
+        lat: +t(n, 'latitude'), lon: +t(n, 'longitude'), image: httpsUrl(t(n, 'url')), page: 'https://www.td.gov.hk/', place: [t(n, 'district'), 'Hong Kong'].filter(Boolean).join(', ') }))
+        .filter(x => x.image && Number.isFinite(x.lat));
+    } },
+  { key: 'no', box: [57.9, 71.4, 4.8, 31.2], credit: 'Statens vegvesen (NLOD)', label: 'Caméra routière · Norvège',
+    async load() {
+      const j = await getJSON('https://ogckart-sn1.atlas.vegvesen.no/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=datex_3_1:CctvSimple_v2&outputFormat=application/json&srsName=EPSG:4326');
+      return (j.features || []).filter(f => f.properties.STATUS_STILL_IMAGE_AVAILABILITY === 'videoOrImagesAvailable' && httpsUrl(f.properties.STILL_IMAGE_URL)).map(f => {
+        const pr = f.properties;
+        return { id: 'x:no:' + pr.CAMERA_ID, title: pr.DESCRIPTION + (pr.ORIENTATION_DESCRIPTION ? ` → ${pr.ORIENTATION_DESCRIPTION}` : ''),
+          lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], image: httpsUrl(pr.STILL_IMAGE_URL), page: 'https://www.vegvesen.no/trafikk/', place: [pr.ROAD_NUMBER, 'Norvège'].filter(Boolean).join(', ') };
+      });
+    } },
+  { key: 'ott', box: [45.0, 45.7, -76.2, -75.1], credit: 'Ville d\'Ottawa', label: 'Caméra trafic · Ottawa',
+    async load() {
+      const j = await getJSON('https://traffic.ottawa.ca/service/camera');
+      return (j.cameras || []).map(c => ({ id: 'x:ott:' + c.id, title: c.name_french || c.name, lat: +c.latitude, lon: +c.longitude,
+        image: `https://traffic.ottawa.ca/beta/camera?id=${c.id}`, page: 'https://traffic.ottawa.ca/', place: 'Ottawa, Canada' })).filter(x => Number.isFinite(x.lat));
+    } },
+  { key: 'nsw', box: [-36.6, -28.0, 144.5, 153.8], credit: 'Transport for NSW (Live Traffic)', label: 'Caméra trafic · Nouvelle-Galles du Sud',
+    async load() {
+      const list = await getJSON('https://www.livetraffic.com/datajson/all-feeds-web.json');
+      return list.filter(f => f.eventType === 'liveCams' && httpsUrl(f.properties?.href)).map(f => ({ id: 'x:nsw:' + f.id, title: f.properties.title,
+        lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], image: httpsUrl(f.properties.href), page: 'https://www.livetraffic.com/', place: 'Nouvelle-Galles du Sud, Australie' }));
+    } },
+  { key: 'cal', box: [50.7, 51.4, -114.4, -113.7], credit: 'City of Calgary (Open Government Licence)', label: 'Caméra trafic · Calgary',
+    async load() {
+      const list = await getJSON('https://data.calgary.ca/resource/k7p9-kppz.json?$limit=2000');
+      return list.filter(c => c.point && httpsUrl(c.camera_url?.url)).map(c => ({ id: 'x:cal:' + c.camera_url.url.replace(/\W/g, ''), title: c.camera_location,
+        lat: c.point.coordinates[1], lon: c.point.coordinates[0], image: httpsUrl(c.camera_url.url), page: 'https://www.calgary.ca/roads/traffic.html', place: 'Calgary, Canada' }));
+    } },
+  { key: 'lux', box: [49.3, 50.0, 5.7, 6.6], credit: 'CITA, Ponts et Chaussées Luxembourg (CC0)', label: 'Caméra trafic · Luxembourg',
+    async load() {
+      const r = await fetch('https://www.cita.lu/kml/cameras.kml');
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/xml');
+      return [...doc.getElementsByTagName('Placemark')].map(pm => {
+        const n = (pm.getAttribute('id') || '').replace('camera_', ''), c = (pm.getElementsByTagName('coordinates')[0]?.textContent || '').trim().split(',');
+        if (!/^\d+$/.test(n) || c.length < 2) return null;
+        return { id: 'x:lux:' + n, title: pm.getElementsByTagName('name')[0]?.textContent?.trim() || 'Caméra ' + n, lat: +c[1], lon: +c[0],
+          image: `https://www.cita.lu/info_trafic/cameras/images/cccam_${n}.jpg`, page: 'https://www.cita.lu/', place: 'Luxembourg' };
+      }).filter(Boolean);
+    } },
+  { key: 'lyon', box: [45.5, 46.0, 4.6, 5.1], credit: 'Métropole de Lyon, data.grandlyon.com', label: 'Caméra trafic · Lyon',
+    async load() {
+      const j = await getJSON('https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvocameracriter&outputFormat=application/json&SRSNAME=EPSG:4326');
+      return (j.features || []).filter(f => httpsUrl(f.properties.url)).map(f => ({ id: 'x:lyon:' + f.properties.gid, title: f.properties.nom + (f.properties.libellelong ? ` · ${f.properties.libellelong}` : ''),
+        lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], image: httpsUrl(f.properties.url), page: 'https://data.grandlyon.com/', place: 'Lyon, France' }));
+    } },
 ];
+async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+const httpsUrl = u => typeof u === 'string' && /^https?:\/\//i.test(u) ? u.replace(/^http:/i, 'https:') : '';
+// Format CARS : { id, name, location{latitude,longitude}, views[{ name, type: STILL_IMAGE|WMP|MJPEG, url, videoPreviewUrl }] }
+function carsItems(st, list, place, page) {
+  return list.flatMap(c => {
+    const lat = +c.location?.latitude, lon = +c.location?.longitude, views = (c.views || []).filter(v => !v.broken);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || c.public === false) return [];
+    return views.map((v, i) => {
+      const video = v.type === 'WMP' && /\.m3u8(\?|$)/i.test(v.url || '') ? httpsUrl(v.url) : '';
+      const image = httpsUrl(v.videoPreviewUrl || (v.type === 'STILL_IMAGE' ? v.url : ''));   // jamais les flux MJPEG tiers
+      if (!image && !video) return null;
+      return { id: `x:${st}:${c.id}-${i}`, title: c.name + (views.length > 1 && v.name && v.name !== c.name ? ` · ${v.name}` : ''),
+        lat, lon, image, video, page, place: [String(c.location?.cityReference || '').replace(/^in /, ''), place].filter(Boolean).join(', ') };
+    }).filter(Boolean);
+  });
+}
 async function trafficIn(r) {
   const span = r.n - r.s, out = [];
   await Promise.all(TRAFFIC.filter(t => overlaps(t.box, r) && span <= (t.maxSpan || MAX_LAT_SPAN)).map(async t => {
     try {
-      if (!ext.cache[t.key]) ext.cache[t.key] = t.load().then(list => list.map(x => ({ ...x, src: t.key, credit: t.credit, label: t.label, addUrl: x.image })));
+      if (!ext.cache[t.key]) ext.cache[t.key] = t.load().then(list => list.map(x => ({ ...x, src: t.key, credit: t.credit, label: t.label, addUrl: x.video || x.image })));
       out.push(...(await ext.cache[t.key]).filter(x => inBox(x, r)));
     } catch { delete ext.cache[t.key]; }
   }));
