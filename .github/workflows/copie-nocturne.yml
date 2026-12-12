@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Copier les listes
         run: python3 tools/copier-sources.py
       - name: Enregistrer et mettre en ligne si quelque chose a changé
