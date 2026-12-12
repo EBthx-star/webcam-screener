@@ -47,20 +47,25 @@ Licences :
 
 Les flux CARS (CO, IA, KS, MN, NE, MA) ont tous le même format, donc un seul lecteur les couvre. Les flux vidéo HLS autorisent la lecture depuis un autre site : il faudra ajouter la bibliothèque hls.js au lecteur pour les afficher.
 
-## Lot 2 — Script nocturne, sans clé (≈ 6 700 caméras)
+## Lot 2 — Script nocturne, sans clé (≈ 6 000 caméras) — ✅ intégré le 12/12/2026
 
-| Source | Caméras | Vidéo | Licence |
-|---|---|---|---|
-| Espagne — DGT (DATEX II) | 1 983 | — | ≈ conditions NAP |
-| Oregon — TripCheck | 1 174 | — | ? |
-| Colombie-Britannique — DriveBC | 1 073 | — | ≈ OGL-BC |
-| Caroline du Sud — SC 511 | 801 | ✔ flux HLS | ? |
-| Islande — Vegagerðin | 499 | — | ? |
-| Montana — 511MT | ~460 | — | ? |
-| Toronto | 336 | — | ✔ OGL Toronto |
-| Nouvelle-Zélande — NZTA | 313 | — | ≈ CC BY 4.0 |
-| Catalogne — SCT | 38 | — | ? |
-| Québec — MTQ (positions seulement) | 693 | à vérifier | ≈ CC BY 4.0 |
+Les listes sont copiées chaque nuit dans `data/trafic/` par `tools/copier-sources.py`. Les conditions ont été relues le 12/12/2026, car ici on republie une copie de la liste.
+
+| Source | Caméras | Conditions de réutilisation |
+|---|---|---|
+| Espagne — DGT (DATEX II v3.7, la v3.6 disparaît) | 1 983 | ✔ CC BY, fiche nap.dgt.es |
+| Oregon — TripCheck | 1 169 | ✔ autorisé par la FAQ d'ODOT, avec la mention « Camera courtesy of ODOT » |
+| Colombie-Britannique — DriveBC HighwayCams | 1 045 | ✔ OGL-BC, catalogue officiel |
+| Québec — MTQ (position et page vidéo, pas d'image) | 695 | ✔ CC BY 4.0, Données Québec |
+| Islande — Vegagerðin | 499 | ✔ CC BY 4.0, avec la date de copie |
+| Toronto | 336 | ✔ OGL Toronto |
+| Nouvelle-Zélande — NZTA | 245 | ≈ publication permise, sans faire payer l'accès ; les conditions parlent d'une inscription à l'API |
+| Catalogne — SCT | 35 | ✔ licence ouverte de la Generalitat, avec la source et la date |
+
+**Écartées après lecture des conditions :**
+
+- **Caroline du Sud — SC 511** (801 caméras, vidéo) : publication et affichage interdits sans l'accord écrit de SCDOT.
+- **Montana — 511MT** (~460 caméras) : copie et republication interdites sans l'accord écrit de MDT.
 
 ## Lot 3 — Clé gratuite à créer (≈ 17 000+ caméras)
 
@@ -88,7 +93,7 @@ Les flux CARS (CO, IA, KS, MN, NE, MA) ont tous le même format, donc un seul le
 ## Bilan
 
 - Lot 1 : ≈ 16 200 caméras.
-- Lot 2 : ≈ 6 700 caméras.
+- Lot 2 : ≈ 6 000 caméras.
 - Lot 3 : ≈ 17 000 caméras et plus.
 
 Au total, environ 40 000 caméras d'agences publiques, auxquelles s'ajoutent les sources déjà dans l'app :

@@ -1,0 +1,37 @@
+# Copie chaque nuit les listes de caméras publiques illisibles depuis le navigateur (data/trafic/*.json).
+# Aucune clé ni secret : les sources sont ouvertes. GitHub envoie un e-mail si une source reste en panne.
+name: Copie nocturne des sources
+
+on:
+  schedule:
+    - cron: "23 2 * * *"   # 02:23 UTC, 03:23 ou 04:23 à Paris
+  workflow_dispatch:        # bouton « Run workflow » dans l'onglet Actions
+
+permissions:
+  contents: write           # enregistrer les copies dans le dépôt
+  pages: write              # demander la mise en ligne
+
+concurrency: copie-nocturne
+
+jobs:
+  copier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copier les listes
+        run: python3 tools/copier-sources.py
+      - name: Enregistrer et mettre en ligne si quelque chose a changé
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/trafic
+          if git diff --cached --quiet; then echo "Rien à mettre à jour."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Copie nocturne des sources ($(date -u +%F))"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # Un push fait par une Action ne relance pas toujours GitHub Pages : on le demande explicitement.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
