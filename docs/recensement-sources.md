@@ -23,29 +23,35 @@ Licences :
 - **≈** : licence ouverte probable, non relue.
 - **?** : flux interne non documenté, utilisé par le site de l'agence lui-même. On crédite l'agence et on renvoie vers son site.
 
-## Lot 1 — Direct, sans clé (≈ 16 200 caméras) — ✅ intégré le 11/12/2026, sauf Singapour
+## Lot 1 — Direct, sans clé (≈ 14 000 caméras) — ✅ intégré le 11/12/2026, conditions relues le 12/12/2026
 
-| Source | Caméras | Vidéo en direct | Licence |
+Les nombres comptent chaque vue affichée dans l'app.
+
+| Source | Caméras | Vidéo en direct | Conditions de réutilisation |
 |---|---|---|---|
 | Illinois — IDOT / Travel Midwest (ArcGIS) | 3 878 | — | ✔ CC BY-SA 2.0 |
-| New York — 511NY (État + NYC DOT) | 2 920 | ✔ 1 751 flux HLS | ? |
-| Washington — WSDOT (ArcGIS) | 1 710 | — | ≈ couche open data officielle |
-| Minnesota — 511MN (CARS) | 1 540 | ✔ 1 264 flux HLS | ? |
+| Minnesota — 511MN (CARS) | 1 954 | ✔ 1 264 flux HLS | ? aucune interdiction ni autorisation trouvée |
+| Washington — WSDOT (ArcGIS) | 1 710 | — | ≈ flux public officiel, « faible volume » demandé |
+| Iowa — Iowa DOT, jeu officiel « Traffic Cameras » (ArcGIS) | 1 248 | ✔ 687 flux HLS | ✔ CC BY 4.0 |
+| Colorado — COtrip (CARS) | 1 240 | ✔ 824 flux HLS | ? aucune interdiction ni autorisation trouvée |
+| Nebraska — 511 (CARS) | 1 088 | — | ≈ NDOT permet d'utiliser les informations de son site, à ses risques ; caméras « à des fins de transport » |
 | Hong Kong — Transport Department | 1 015 | — | ✔ DATA.GOV.HK, attribution |
-| Colorado — COtrip (CARS) | 992 | ✔ 819 flux HLS | ? |
-| Norvège — Statens vegvesen | 924 | — | ✔ NLOD |
-| Iowa — 511IA (CARS) | 849 | ✔ 687 flux HLS | ? |
-| Kansas — KanDrive (CARS) | 614 | ✔ 201 flux HLS | ? |
-| Ottawa | 432 | — | ? |
-| Nebraska — 511 (CARS) | 354 | — | ? (images non vérifiées) |
-| Massachusetts — Mass511 (CARS) | 311 | — | ? |
-| Nouvelle-Galles du Sud — Live Traffic | 253 | — | ≈ CC BY 4.0 |
-| Calgary | 218 | — | ≈ OGL Calgary |
-| Luxembourg — CITA | 96 | — | ✔ CC0 |
-| Singapour — LTA | ~90 (8 au moment du test) | — | ✔ Singapore Open Data — non intégré : l'adresse de chaque image change toutes les minutes, un favori resterait figé |
-| Lyon — CRITER | 15 | — | ≈ Licence Ouverte |
+| Norvège — Statens vegvesen | 898 | — | ✔ NLOD |
+| Kansas — KanDrive (CARS) | 614 | ✔ 201 flux HLS | ? les conditions de KanDrive n'interdisent rien, mais celles de ksdot.gov (autre site de KDOT) exigent un accord écrit |
+| Nouvelle-Galles du Sud — Live Traffic | 253 | — | ✔ CC BY, portail open data de TfNSW |
+| Calgary | 218 | — | ≈ portail open data de la ville |
+| Luxembourg — CITA | 94 | — | ✔ CC0 |
+| Lyon — CRITER | 15 | — | ✔ Licence Ouverte 2.0 |
 
-Les flux CARS (CO, IA, KS, MN, NE, MA) ont tous le même format, donc un seul lecteur les couvre. Les flux vidéo HLS autorisent la lecture depuis un autre site : il faudra ajouter la bibliothèque hls.js au lecteur pour les afficher.
+Non intégré : **Singapour** (LTA). L'adresse de chaque image change toutes les minutes, donc un favori resterait figé.
+
+**Retirées le 12/12/2026 après lecture des conditions :**
+
+- **New York — 511NY** (2 877 caméras, 1 751 vidéos) : la rediffusion est permise, mais seulement après une demande d'accès acceptée et avec une clé. Passée au lot 3.
+- **Ottawa** (432) : images réservées aux développeurs inscrits (certificat), et une app publique doit passer par son propre serveur.
+- **Massachusetts — Mass511** (313) : accès aux images sur demande auprès de TrafficLand, partenaire de MassDOT.
+
+Le Colorado, le Kansas et le Nebraska partagent le format CARS avec le Minnesota, donc un seul lecteur les couvre.
 
 ## Lot 2 — Script nocturne, sans clé (≈ 6 000 caméras) — ✅ intégré le 12/12/2026
 
@@ -67,11 +73,12 @@ Les listes sont copiées chaque nuit dans `data/trafic/` par `tools/copier-sourc
 - **Caroline du Sud — SC 511** (801 caméras, vidéo) : publication et affichage interdits sans l'accord écrit de SCDOT.
 - **Montana — 511MT** (~460 caméras) : copie et republication interdites sans l'accord écrit de MDT.
 
-## Lot 3 — Clé gratuite à créer (≈ 17 000+ caméras)
+## Lot 3 — Clé gratuite à créer (≈ 20 000+ caméras)
 
 | Source | Caméras | Remarque |
 |---|---|---|
 | **Floride — FL511** | 5 043, dont **31 autour de Key West** | Les images s'affichent dans l'app. Le site interdit aux robots ses listes internes, donc il faut passer par l'API officielle. |
+| **New York — 511NY** | 2 877, dont 1 751 vidéos | Rediffusion permise une fois la demande d'accès acceptée. Mention « powered by 511NY » souhaitée. |
 | Géorgie — 511GA | 4 331 | même plateforme que FL511 |
 | Pennsylvanie — 511PA | 1 591 | idem |
 | Caroline du Nord — DriveNC | 1 013 | idem |
@@ -92,9 +99,9 @@ Les listes sont copiées chaque nuit dans `data/trafic/` par `tools/copier-sourc
 
 ## Bilan
 
-- Lot 1 : ≈ 16 200 caméras.
+- Lot 1 : ≈ 14 000 caméras.
 - Lot 2 : ≈ 6 000 caméras.
-- Lot 3 : ≈ 17 000 caméras et plus.
+- Lot 3 : ≈ 20 000 caméras et plus.
 
 Au total, environ 40 000 caméras d'agences publiques, auxquelles s'ajoutent les sources déjà dans l'app :
 
@@ -104,4 +111,4 @@ Au total, environ 40 000 caméras d'agences publiques, auxquelles s'ajoutent les
 - Californie ;
 - OpenStreetMap : 10 135 liens.
 
-Environ 5 000 caméras du lot 1 diffusent de la vidéo en direct.
+Environ 3 000 caméras du lot 1 diffusent de la vidéo en direct.

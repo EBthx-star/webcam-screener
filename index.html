@@ -1436,20 +1436,21 @@ const TRAFFIC = [
         }).filter(x => x && Number.isFinite(x.lat));
       } })),
   // --- Lot 1 : listes publiques lisibles directement depuis le navigateur (vérifiées le 11/12/2026) ---
-  // Plateforme CARS (même format pour 6 États) : une entrée par vue de caméra, vidéo HLS quand elle existe
+  // Plateforme CARS (même format pour 4 États) : une entrée par vue de caméra, vidéo HLS quand elle existe
   ...[['mn', 'Minnesota', [43.3, 49.2, -97.4, -89.5], 'MnDOT (511mn.org)', 'https://511mn.org/'],
       ['co', 'Colorado', [36.8, 41.2, -109.2, -102.0], 'CDOT (COtrip.org)', 'https://www.cotrip.org/'],
-      ['ia', 'Iowa', [40.2, 43.6, -96.7, -90.0], 'Iowa DOT (511ia.org)', 'https://511ia.org/'],
       ['ks', 'Kansas', [36.8, 40.2, -102.2, -94.0], 'KDOT (KanDrive)', 'https://www.kandrive.gov/'],
-      ['ne', 'Nebraska', [39.8, 43.2, -104.2, -95.6], 'NDOT (511 Nebraska)', 'https://511.nebraska.gov/'],
-      ['ma', 'Massachusetts', [41.3, 43.0, -73.6, -69.8], 'MassDOT (Mass511)', 'https://mass511.com/']]
+      ['ne', 'Nebraska', [39.8, 43.2, -104.2, -95.6], 'NDOT (511 Nebraska)', 'https://511.nebraska.gov/']]
     .map(([st, name, box, credit, page]) => ({ key: 'cars-' + st, box, credit, label: `Caméra trafic · ${name}`,
       async load() { return carsItems(st, await getJSON(`https://${st}tg.carsprogram.org/cameras_v1/api/cameras`), `${name}, États-Unis`, page); } })),
-  { key: 'ny', box: [40.3, 45.2, -80.0, -71.7], maxSpan: 6, credit: '511NY (NYSDOT, NYC DOT)', label: 'Caméra trafic · New York',
+  { key: 'ia', box: [40.2, 43.6, -96.7, -90.0], credit: 'Iowa DOT (CC BY 4.0)', label: 'Caméra trafic · Iowa',
     async load() {
-      const j = await getJSON('https://api-511x-nysdot.carsprogram.org/cameras/map-features');
-      return carsItems('ny', (j.features || []).filter(f => f.properties?.cameraOwner !== 'Ministry of Transport Ontario').map(f => ({ ...f.properties,
-        location: { latitude: f.geometry.coordinates[1], longitude: f.geometry.coordinates[0] } })), 'New York, États-Unis', 'https://511ny.org/');
+      const j = await getJSON('https://services.arcgis.com/8lRhdTsQyJpO52F1/arcgis/rest/services/Traffic_Cameras_View/FeatureServer/0/query?where=1%3D1&outFields=ImageName,ImageURL,VideoURL,Route&outSR=4326&f=geojson');
+      return (j.features || []).filter(f => f.geometry && httpsUrl(f.properties.ImageURL)).map(f => {
+        const pr = f.properties, image = httpsUrl(pr.ImageURL);
+        return { id: 'x:ia:' + image.replace(/^.*\/snapshots\/public\//i, '').replace(/\W+/g, '-'), title: pr.ImageName, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0],
+          image, video: httpsUrl(pr.VideoURL), page: 'https://511ia.org/', place: [pr.Route, 'Iowa, États-Unis'].filter(Boolean).join(', ') };
+      });
     } },
   { key: 'il', box: [37.6, 42.7, -91.6, -87.3], maxSpan: 6, credit: 'IDOT / Travel Midwest (CC BY-SA 2.0)', label: 'Caméra trafic · Illinois',
     async load() {
@@ -1486,13 +1487,7 @@ const TRAFFIC = [
           lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], image: httpsUrl(pr.STILL_IMAGE_URL), page: 'https://www.vegvesen.no/trafikk/', place: [pr.ROAD_NUMBER, 'Norvège'].filter(Boolean).join(', ') };
       });
     } },
-  { key: 'ott', box: [45.0, 45.7, -76.2, -75.1], credit: 'Ville d\'Ottawa', label: 'Caméra trafic · Ottawa',
-    async load() {
-      const j = await getJSON('https://traffic.ottawa.ca/service/camera');
-      return (j.cameras || []).map(c => ({ id: 'x:ott:' + c.id, title: c.name_french || c.name, lat: +c.latitude, lon: +c.longitude,
-        image: `https://traffic.ottawa.ca/beta/camera?id=${c.id}`, page: 'https://traffic.ottawa.ca/', place: 'Ottawa, Canada' })).filter(x => Number.isFinite(x.lat));
-    } },
-  { key: 'nsw', box: [-36.6, -28.0, 144.5, 153.8], credit: 'Transport for NSW (Live Traffic)', label: 'Caméra trafic · Nouvelle-Galles du Sud',
+  { key: 'nsw', box: [-36.6, -28.0, 144.5, 153.8], credit: 'Transport for NSW, Live Traffic Cameras (CC BY)', label: 'Caméra trafic · Nouvelle-Galles du Sud',
     async load() {
       const list = await getJSON('https://www.livetraffic.com/datajson/all-feeds-web.json');
       return list.filter(f => f.eventType === 'liveCams' && httpsUrl(f.properties?.href)).map(f => ({ id: 'x:nsw:' + f.id, title: f.properties.title,
@@ -1515,7 +1510,7 @@ const TRAFFIC = [
           image: `https://www.cita.lu/info_trafic/cameras/images/cccam_${n}.jpg`, page: 'https://www.cita.lu/', place: 'Luxembourg' };
       }).filter(Boolean);
     } },
-  { key: 'lyon', box: [45.5, 46.0, 4.6, 5.1], credit: 'Métropole de Lyon, data.grandlyon.com', label: 'Caméra trafic · Lyon',
+  { key: 'lyon', box: [45.5, 46.0, 4.6, 5.1], credit: 'Métropole de Lyon, data.grandlyon.com (Licence Ouverte)', label: 'Caméra trafic · Lyon',
     async load() {
       const j = await getJSON('https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvocameracriter&outputFormat=application/json&SRSNAME=EPSG:4326');
       return (j.features || []).filter(f => httpsUrl(f.properties.url)).map(f => ({ id: 'x:lyon:' + f.properties.gid, title: f.properties.nom + (f.properties.libellelong ? ` · ${f.properties.libellelong}` : ''),
