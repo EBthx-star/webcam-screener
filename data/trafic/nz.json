@@ -1,4 +1,4 @@
-{"date":"2026-12-12","items":[
+{"date":"2026-12-14","items":[
 {"id":"10","title":"SH1 Greville Rd · South along Nthn Mwy from Greville Rd","lat":-36.735,"lon":174.717,"image":"https://www.trafficnz.info/camera/10.jpg","place":"Auckland"},
 {"id":"20","title":"SH1 Tristram Ave · South along Nthn Mwy from Tristram Ave","lat":-36.77176,"lon":174.74279,"image":"https://www.trafficnz.info/camera/20.jpg","place":"Auckland"},
 {"id":"30","title":"SH1 Northcote Rd · North along Nthn Mwy from Northcote Rd","lat":-36.789,"lon":174.753,"image":"https://www.trafficnz.info/camera/30.jpg","place":"Auckland"},
@@ -146,6 +146,7 @@
 {"id":"674","title":"SH74 Metro Pl · South along Dyers Rd from Metro Pl","lat":-43.5353,"lon":172.70606,"image":"https://www.trafficnz.info/camera/674.jpg","place":"Canterbury"},
 {"id":"679","title":"SH76 Wrights Rd East · East along Sthn Mwy from Wrights Rd","lat":-43.54711,"lon":172.5978,"image":"https://www.trafficnz.info/camera/679.jpg","place":"Canterbury"},
 {"id":"680","title":"SH76 Wrights Rd West · West along Sthn Mwy from Wrights Rd","lat":-43.54711,"lon":172.5978,"image":"https://www.trafficnz.info/camera/680.jpg","place":"Canterbury"},
+{"id":"684","title":"SH1 Memorial Ave · West along Memorial Ave towards Christchurch Airport","lat":-43.49336,"lon":172.55046,"image":"https://www.trafficnz.info/camera/684.jpg","place":"Canterbury"},
 {"id":"686","title":"SH16/20 Interchange North · North along the Nth Wstn Mwy Causeway","lat":-36.87159,"lon":174.69934,"image":"https://www.trafficnz.info/camera/686.jpg","place":"Auckland"},
 {"id":"687","title":"SH16 Patiki Rd · North along Nth Wstn Mwy from Patiki Rd","lat":-36.86587,"lon":174.66624,"image":"https://www.trafficnz.info/camera/687.jpg","place":"Auckland"},
 {"id":"688","title":"SH16 Causeway · North along the Nth Wstn Mwy Causeway","lat":-36.87211,"lon":174.68974,"image":"https://www.trafficnz.info/camera/688.jpg","place":"Auckland"},
@@ -159,6 +160,7 @@
 {"id":"703","title":"SH1 Gardiners Rd · North along Johns Rd from Gardiners Rd","lat":-43.45897,"lon":172.59013,"image":"https://www.trafficnz.info/camera/703.jpg","place":"Canterbury"},
 {"id":"705","title":"SH1 WBB Groynes Dr North · North along Western Belfast Bypass from Groynes Dr overpass","lat":-43.44913,"lon":172.61182,"image":"https://www.trafficnz.info/camera/705.jpg","place":"Canterbury"},
 {"id":"706","title":"SH1 WBB Groynes Dr South · South along Western Belfast Bypass to Groynes Dr overpass","lat":-43.44923,"lon":172.61162,"image":"https://www.trafficnz.info/camera/706.jpg","place":"Canterbury"},
+{"id":"709","title":"SH1 Memorial Ave North · North along the Russley Overbridge","lat":-43.49252,"lon":172.55033,"image":"https://www.trafficnz.info/camera/709.jpg","place":"Canterbury"},
 {"id":"712","title":"SH1 Harewood Rd · South along Russley Rd at Harewood Rd roundabout","lat":-43.47834,"lon":172.55643,"image":"https://www.trafficnz.info/camera/712.jpg","place":"Canterbury"},
 {"id":"714","title":"SH1 Tinwald · South along Hinds Highway from Lagmhor Rd","lat":-43.91963,"lon":171.72106,"image":"https://www.trafficnz.info/camera/714.jpg","place":"Canterbury"},
 {"id":"719","title":"SH59 Pukerua Bay · Looking north along SH59 toward Paekakariki","lat":-41.02875,"lon":174.89935,"image":"https://www.trafficnz.info/camera/719.jpg","place":"Wellington"},
