@@ -1,4 +1,4 @@
-{"date":"2026-12-14","items":[
+{"date":"2026-12-15","items":[
 {"id":"10","title":"SH1 Greville Rd · South along Nthn Mwy from Greville Rd","lat":-36.735,"lon":174.717,"image":"https://www.trafficnz.info/camera/10.jpg","place":"Auckland"},
 {"id":"20","title":"SH1 Tristram Ave · South along Nthn Mwy from Tristram Ave","lat":-36.77176,"lon":174.74279,"image":"https://www.trafficnz.info/camera/20.jpg","place":"Auckland"},
 {"id":"30","title":"SH1 Northcote Rd · North along Nthn Mwy from Northcote Rd","lat":-36.789,"lon":174.753,"image":"https://www.trafficnz.info/camera/30.jpg","place":"Auckland"},
@@ -94,7 +94,6 @@
 {"id":"309","title":"SH76 Barrington St · North along Barrington St from Sthn Mwy","lat":-43.54783,"lon":172.60996,"image":"https://www.trafficnz.info/camera/309.jpg","place":"Canterbury"},
 {"id":"310","title":"Rangiora North · North along Ashley St from High St","lat":-43.30314,"lon":172.59657,"image":"https://www.trafficnz.info/camera/310.jpg","place":"Canterbury"},
 {"id":"311","title":"Rangiora South · South along Ivory St from High St","lat":-43.30326,"lon":172.5967,"image":"https://www.trafficnz.info/camera/311.jpg","place":"Canterbury"},
-{"id":"596","title":"SH73 Curletts Rd · North along Curletts Rd from Vicki St","lat":-43.5358,"lon":172.56781,"image":"https://www.trafficnz.info/camera/596.jpg","place":"Canterbury"},
 {"id":"597","title":"SH1 Rolleston · South along Main South Rd from Hoskyns Rd","lat":-43.588,"lon":172.38578,"image":"https://www.trafficnz.info/camera/597.jpg","place":"Canterbury"},
 {"id":"598","title":"SH1 Dairy Flat · South along Nthn Mwy from Dairy Flat Service Centre","lat":-36.65835,"lon":174.66634,"image":"https://www.trafficnz.info/camera/598.jpg","place":"Auckland"},
 {"id":"603","title":"SH29 Kaimai Eastern · West along SH29 Kaimai Ranges","lat":-37.83687,"lon":175.97791,"image":"https://www.trafficnz.info/camera/603.jpg","place":"Bay Of Plenty"},
@@ -158,8 +157,6 @@
 {"id":"701","title":"SH1/SH73 Russley East · East along Yaldhurst Rd from Russley Rd","lat":-43.52049,"lon":172.5343,"image":"https://www.trafficnz.info/camera/701.jpg","place":"Canterbury"},
 {"id":"702","title":"SH1 Clearwater Ave · North along Johns Rd at Clearwater Ave roundabout","lat":-43.45794,"lon":172.59677,"image":"https://www.trafficnz.info/camera/702.jpg","place":"Canterbury"},
 {"id":"703","title":"SH1 Gardiners Rd · North along Johns Rd from Gardiners Rd","lat":-43.45897,"lon":172.59013,"image":"https://www.trafficnz.info/camera/703.jpg","place":"Canterbury"},
-{"id":"705","title":"SH1 WBB Groynes Dr North · North along Western Belfast Bypass from Groynes Dr overpass","lat":-43.44913,"lon":172.61182,"image":"https://www.trafficnz.info/camera/705.jpg","place":"Canterbury"},
-{"id":"706","title":"SH1 WBB Groynes Dr South · South along Western Belfast Bypass to Groynes Dr overpass","lat":-43.44923,"lon":172.61162,"image":"https://www.trafficnz.info/camera/706.jpg","place":"Canterbury"},
 {"id":"709","title":"SH1 Memorial Ave North · North along the Russley Overbridge","lat":-43.49252,"lon":172.55033,"image":"https://www.trafficnz.info/camera/709.jpg","place":"Canterbury"},
 {"id":"712","title":"SH1 Harewood Rd · South along Russley Rd at Harewood Rd roundabout","lat":-43.47834,"lon":172.55643,"image":"https://www.trafficnz.info/camera/712.jpg","place":"Canterbury"},
 {"id":"714","title":"SH1 Tinwald · South along Hinds Highway from Lagmhor Rd","lat":-43.91963,"lon":171.72106,"image":"https://www.trafficnz.info/camera/714.jpg","place":"Canterbury"},
