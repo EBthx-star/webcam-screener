@@ -1,4 +1,4 @@
-{"date":"2026-12-19","items":[
+{"date":"2026-12-22","items":[
 {"id":"2","title":"A-62 · km 57.9 → Burgos","lat":42.0676,"lon":-4.2227,"image":"https://etraffic.dgt.es/camarasEtraffic/2.jpg","place":"Palencia"},
 {"id":"3","title":"A-62 · km 78.5 → Burgos","lat":41.9811,"lon":-4.4348,"image":"https://etraffic.dgt.es/camarasEtraffic/3.jpg","place":"Palencia"},
 {"id":"4","title":"A-62 · km 87.9 → Portugal","lat":41.9227,"lon":-4.5063,"image":"https://etraffic.dgt.es/camarasEtraffic/4.jpg","place":"Palencia"},
@@ -107,7 +107,7 @@
 {"id":"116","title":"A-3 · km 351.6","lat":39.47039,"lon":-0.42516,"image":"https://etraffic.dgt.es/camarasEtraffic/116.jpg","place":"Valencia/València"},
 {"id":"117","title":"A-30 · km 89.6","lat":38.31498,"lon":-1.48742,"image":"https://etraffic.dgt.es/camarasEtraffic/117.jpg","place":"Murcia"},
 {"id":"118","title":"A-30 · km 100.1","lat":38.24823,"lon":-1.41261,"image":"https://etraffic.dgt.es/camarasEtraffic/118.jpg","place":"Murcia"},
-{"id":"119","title":"A-30 · km 111.6","lat":38.18549,"lon":-1.32282,"image":"https://etraffic.dgt.es/camarasEtraffic/119.jpg","place":"Murcia"},
+{"id":"119","title":"A-30 · km 111.5","lat":38.18549,"lon":-1.32282,"image":"https://etraffic.dgt.es/camarasEtraffic/119.jpg","place":"Murcia"},
 {"id":"120","title":"MU-32 · km 15.0","lat":38.12402,"lon":-1.25361,"image":"https://etraffic.dgt.es/camarasEtraffic/120.jpg","place":"Murcia"},
 {"id":"121","title":"MU-32 · km 11.55","lat":38.10073,"lon":-1.23187,"image":"https://etraffic.dgt.es/camarasEtraffic/121.jpg","place":"Murcia"},
 {"id":"122","title":"MU-32 · km 7.5","lat":38.0725,"lon":-1.2031,"image":"https://etraffic.dgt.es/camarasEtraffic/122.jpg","place":"Murcia"},
@@ -1256,7 +1256,7 @@
 {"id":"1604","title":"V-31 · km 9.8","lat":39.41151,"lon":-0.37953,"image":"https://etraffic.dgt.es/camarasEtraffic/1604.jpg","place":"Valencia/València"},
 {"id":"1606","title":"A-7 · km 410.0","lat":38.91048,"lon":-0.57578,"image":"https://etraffic.dgt.es/camarasEtraffic/1606.jpg","place":"Valencia/València"},
 {"id":"1607","title":"V-31 · km 11.2","lat":39.42321,"lon":-0.37384,"image":"https://etraffic.dgt.es/camarasEtraffic/1607.jpg","place":"Valencia/València"},
-{"id":"1608","title":"A-7 · km 412.95","lat":38.88489,"lon":-0.57835,"image":"https://etraffic.dgt.es/camarasEtraffic/1608.jpg","place":"Valencia/València"},
+{"id":"1608","title":"A-7 · km 412.9","lat":38.88489,"lon":-0.57835,"image":"https://etraffic.dgt.es/camarasEtraffic/1608.jpg","place":"Valencia/València"},
 {"id":"1609","title":"A-7 · km 415.3","lat":38.86209,"lon":-0.57335,"image":"https://etraffic.dgt.es/camarasEtraffic/1609.jpg","place":"Valencia/València"},
 {"id":"1610","title":"A-7 · km 418.9","lat":38.83384,"lon":-0.56351,"image":"https://etraffic.dgt.es/camarasEtraffic/1610.jpg","place":"Valencia/València"},
 {"id":"1612","title":"A-7 · km 423.3","lat":38.83088,"lon":-0.51458,"image":"https://etraffic.dgt.es/camarasEtraffic/1612.jpg","place":"Valencia/València"},
