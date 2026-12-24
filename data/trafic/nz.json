@@ -1,4 +1,4 @@
-{"date":"2026-12-23","items":[
+{"date":"2026-12-24","items":[
 {"id":"10","title":"SH1 Greville Rd · South along Nthn Mwy from Greville Rd","lat":-36.735,"lon":174.717,"image":"https://www.trafficnz.info/camera/10.jpg","place":"Auckland"},
 {"id":"20","title":"SH1 Tristram Ave · South along Nthn Mwy from Tristram Ave","lat":-36.77176,"lon":174.74279,"image":"https://www.trafficnz.info/camera/20.jpg","place":"Auckland"},
 {"id":"30","title":"SH1 Northcote Rd · North along Nthn Mwy from Northcote Rd","lat":-36.789,"lon":174.753,"image":"https://www.trafficnz.info/camera/30.jpg","place":"Auckland"},
@@ -66,6 +66,7 @@
 {"id":"258","title":"SH73 Blenheim Rd · South along Curletts Rd from Blenheim Rd","lat":-43.53931,"lon":172.56838,"image":"https://www.trafficnz.info/camera/258.jpg","place":"Canterbury"},
 {"id":"260","title":"SH1 Main South Rd · West along Main South Rd from Carmen Rd","lat":-43.54336,"lon":172.52569,"image":"https://www.trafficnz.info/camera/260.jpg","place":"Canterbury"},
 {"id":"261","title":"SH73 Yaldhurst Rd · West along Yaldhurst Rd from Curletts Rd","lat":-43.53074,"lon":172.56812,"image":"https://www.trafficnz.info/camera/261.jpg","place":"Canterbury"},
+{"id":"265","title":"SH1 Belfast North · North along Main North Rd from Johns Rd","lat":-43.451,"lon":172.629,"image":"https://www.trafficnz.info/camera/265.jpg","place":"Canterbury"},
 {"id":"267","title":"SH74 Linwood Ave · South along Dyers Rd from Linwood Ave","lat":-43.54642,"lon":172.69554,"image":"https://www.trafficnz.info/camera/267.jpg","place":"Canterbury"},
 {"id":"268","title":"SH1 Waimakariri Bridge · North over Waimakariri Bridge, Nthn Mwy","lat":-43.415,"lon":172.647,"image":"https://www.trafficnz.info/camera/268.jpg","place":"Canterbury"},
 {"id":"270","title":"SH16/SH18 Interchange South · South along Nth Wstn Mwy from Hobsonville Rd","lat":-36.819,"lon":174.614,"image":"https://www.trafficnz.info/camera/270.jpg","place":"Auckland"},
@@ -91,8 +92,6 @@
 {"id":"306","title":"SH20/20A Interchange · North along Sth Wstn Mwy & SH20A airport link","lat":-36.964,"lon":174.8,"image":"https://www.trafficnz.info/camera/306.jpg","place":"Auckland"},
 {"id":"307","title":"SH20A Bader Dr Overbridge · North along SH20A towards Sth Wstn Mwy at Bader Dr","lat":-36.9663,"lon":174.79606,"image":"https://www.trafficnz.info/camera/307.jpg","place":"Auckland"},
 {"id":"309","title":"SH76 Barrington St · North along Barrington St from Sthn Mwy","lat":-43.54783,"lon":172.60996,"image":"https://www.trafficnz.info/camera/309.jpg","place":"Canterbury"},
-{"id":"310","title":"Rangiora North · North along Ashley St from High St","lat":-43.30314,"lon":172.59657,"image":"https://www.trafficnz.info/camera/310.jpg","place":"Canterbury"},
-{"id":"311","title":"Rangiora South · South along Ivory St from High St","lat":-43.30326,"lon":172.5967,"image":"https://www.trafficnz.info/camera/311.jpg","place":"Canterbury"},
 {"id":"596","title":"SH73 Curletts Rd · North along Curletts Rd from Vicki St","lat":-43.5358,"lon":172.56781,"image":"https://www.trafficnz.info/camera/596.jpg","place":"Canterbury"},
 {"id":"597","title":"SH1 Rolleston · South along Main South Rd from Hoskyns Rd","lat":-43.588,"lon":172.38578,"image":"https://www.trafficnz.info/camera/597.jpg","place":"Canterbury"},
 {"id":"598","title":"SH1 Dairy Flat · South along Nthn Mwy from Dairy Flat Service Centre","lat":-36.65835,"lon":174.66634,"image":"https://www.trafficnz.info/camera/598.jpg","place":"Auckland"},
@@ -118,6 +117,7 @@
 {"id":"637","title":"SH59 Paremata · South along SH59 from Paremata Roundabout","lat":-41.10563,"lon":174.86859,"image":"https://www.trafficnz.info/camera/637.jpg","place":"Wellington"},
 {"id":"638","title":"SH1 Waihohonu Bridge · North along SH1 Desert Road at Waihohonu Bridge","lat":-39.21769,"lon":175.73594,"image":"https://www.trafficnz.info/camera/638.jpg","place":"Waikato"},
 {"id":"639","title":"SH1 South of Waiouru · South along SH1 at Peter's Hill","lat":-39.53093,"lon":175.68276,"image":"https://www.trafficnz.info/camera/639.jpg","place":"Manawatu-Whanganui"},
+{"id":"641","title":"SH1/SH7 Waipara Junction · West towards SH7 at SH1 Waipara Junction","lat":-43.06677,"lon":172.75757,"image":"https://www.trafficnz.info/camera/641.jpg","place":"Canterbury"},
 {"id":"643","title":"SH7/SH65 Springs Junction · West along SH7 to SH65 at Springs Junction","lat":-42.33605,"lon":172.18318,"image":"https://www.trafficnz.info/camera/643.jpg","place":"West Coast"},
 {"id":"644","title":"SH73 Avonhead Rd · East along Yaldhurst Rd from Avonhead Rd","lat":-43.52755,"lon":172.55827,"image":"https://www.trafficnz.info/camera/644.jpg","place":"Canterbury"},
 {"id":"645","title":"SH73 Lunns Rd · South along Curletts Rd from Lunns Rd","lat":-43.54433,"lon":172.57284,"image":"https://www.trafficnz.info/camera/645.jpg","place":"Canterbury"},
