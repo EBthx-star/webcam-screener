@@ -1,4 +1,4 @@
-{"date":"2026-12-25","items":[
+{"date":"2026-12-26","items":[
 {"id":"10","title":"SH1 Greville Rd · South along Nthn Mwy from Greville Rd","lat":-36.735,"lon":174.717,"image":"https://www.trafficnz.info/camera/10.jpg","place":"Auckland"},
 {"id":"20","title":"SH1 Tristram Ave · South along Nthn Mwy from Tristram Ave","lat":-36.77176,"lon":174.74279,"image":"https://www.trafficnz.info/camera/20.jpg","place":"Auckland"},
 {"id":"30","title":"SH1 Northcote Rd · North along Nthn Mwy from Northcote Rd","lat":-36.789,"lon":174.753,"image":"https://www.trafficnz.info/camera/30.jpg","place":"Auckland"},
@@ -62,7 +62,6 @@
 {"id":"253","title":"SH1 Dunedin · North along SH1 Andersons Bay Rd","lat":-45.888,"lon":170.5,"image":"https://www.trafficnz.info/camera/253.jpg","place":"Otago"},
 {"id":"254","title":"SH1 Caversham Mwy · West along Caversham Mwy from Andersons Bay Rd","lat":-45.88869,"lon":170.49952,"image":"https://www.trafficnz.info/camera/254.jpg","place":"Otago"},
 {"id":"255","title":"SH1 Dunedin Southern Mwy · East along Dunedin Sthn Mwy from Mornington Rd","lat":-45.89658,"lon":170.46261,"image":"https://www.trafficnz.info/camera/255.jpg","place":"Otago"},
-{"id":"256","title":"SH74 Pages Rd · South along ANZAC Dr from Pages Rd","lat":-43.51132,"lon":172.71618,"image":"https://www.trafficnz.info/camera/256.jpg","place":"Canterbury"},
 {"id":"258","title":"SH73 Blenheim Rd · South along Curletts Rd from Blenheim Rd","lat":-43.53931,"lon":172.56838,"image":"https://www.trafficnz.info/camera/258.jpg","place":"Canterbury"},
 {"id":"260","title":"SH1 Main South Rd · West along Main South Rd from Carmen Rd","lat":-43.54336,"lon":172.52569,"image":"https://www.trafficnz.info/camera/260.jpg","place":"Canterbury"},
 {"id":"261","title":"SH73 Yaldhurst Rd · West along Yaldhurst Rd from Curletts Rd","lat":-43.53074,"lon":172.56812,"image":"https://www.trafficnz.info/camera/261.jpg","place":"Canterbury"},
@@ -94,6 +93,7 @@
 {"id":"307","title":"SH20A Bader Dr Overbridge · North along SH20A towards Sth Wstn Mwy at Bader Dr","lat":-36.9663,"lon":174.79606,"image":"https://www.trafficnz.info/camera/307.jpg","place":"Auckland"},
 {"id":"309","title":"SH76 Barrington St · North along Barrington St from Sthn Mwy","lat":-43.54783,"lon":172.60996,"image":"https://www.trafficnz.info/camera/309.jpg","place":"Canterbury"},
 {"id":"310","title":"Rangiora North · North along Ashley St from High St","lat":-43.30314,"lon":172.59657,"image":"https://www.trafficnz.info/camera/310.jpg","place":"Canterbury"},
+{"id":"311","title":"Rangiora South · South along Ivory St from High St","lat":-43.30326,"lon":172.5967,"image":"https://www.trafficnz.info/camera/311.jpg","place":"Canterbury"},
 {"id":"596","title":"SH73 Curletts Rd · North along Curletts Rd from Vicki St","lat":-43.5358,"lon":172.56781,"image":"https://www.trafficnz.info/camera/596.jpg","place":"Canterbury"},
 {"id":"597","title":"SH1 Rolleston · South along Main South Rd from Hoskyns Rd","lat":-43.588,"lon":172.38578,"image":"https://www.trafficnz.info/camera/597.jpg","place":"Canterbury"},
 {"id":"598","title":"SH1 Dairy Flat · South along Nthn Mwy from Dairy Flat Service Centre","lat":-36.65835,"lon":174.66634,"image":"https://www.trafficnz.info/camera/598.jpg","place":"Auckland"},
@@ -135,8 +135,6 @@
 {"id":"658","title":"SH1 Blenheim North · North along SH1 towards Picton at SH6 roundabout","lat":-41.5087,"lon":173.95909,"image":"https://www.trafficnz.info/camera/658.jpg","place":"Nelson/Marlborough"},
 {"id":"661","title":"SH7 Reefton · West along SH7 (Broadway) towards Reefton","lat":-42.11984,"lon":171.87125,"image":"https://www.trafficnz.info/camera/661.jpg","place":"West Coast"},
 {"id":"662","title":"SH6 Fox Glacier · North along SH6 into Fox Glacier township","lat":-43.46695,"lon":170.01726,"image":"https://www.trafficnz.info/camera/662.jpg","place":"West Coast"},
-{"id":"663","title":"SH6 Punakaiki · South along SH6 at Punakaiki Pancake Rocks","lat":-42.11484,"lon":171.33001,"image":"https://www.trafficnz.info/camera/663.jpg","place":"West Coast"},
-{"id":"664","title":"SH6 Franz Josef · North along SH6 in Franz Josef township","lat":-43.38893,"lon":170.18198,"image":"https://www.trafficnz.info/camera/664.jpg","place":"West Coast"},
 {"id":"665","title":"SH73 Arthurs Pass · South along SH73 in Arthurs Pass","lat":-42.937,"lon":171.56059,"image":"https://www.trafficnz.info/camera/665.jpg","place":"Canterbury"},
 {"id":"667","title":"SH20 Owairaka · South along Sth Wstn Mwy after Waterview Tunnel","lat":-36.8998,"lon":174.71363,"image":"https://www.trafficnz.info/camera/667.jpg","place":"Auckland"},
 {"id":"668","title":"SH20 Te Whitinga Footbridge · South along Sth Wstn Mwy towards Richardson Rd","lat":-36.90074,"lon":174.71701,"image":"https://www.trafficnz.info/camera/668.jpg","place":"Auckland"},
