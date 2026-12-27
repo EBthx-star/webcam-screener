@@ -1179,11 +1179,21 @@ $('#sImportFile').addEventListener('change', async e => {
       if (!ex) { ex = { id: uid(), name }; state.store.groups.push(ex); }
       map[g.id] = ex.id;
     });
-    let added = 0;
+    let added = 0, updated = 0;
     data.favs.forEach(f => {
       const id = normId(f.id);
-      if (!id || favOf(id)) return;
+      if (!id) return;
       if (isManual(id) && !isHttp(f.url)) return;
+      const old = favOf(id);
+      if (old) { // "update": true dans le fichier : remplace le lien d'une webcam perso, sans changer son groupe
+        if (f.update !== true || !old.manual || old.url === f.url) return;
+        old.title = String(f.title || old.title);
+        old.url = String(f.url);
+        old.kind = KIND_LABEL[f.kind] ? f.kind : detectKind(old.url);
+        old.thumb = isHttp(f.thumb) ? String(f.thumb) : '';
+        updated++;
+        return;
+      }
       state.store.favs.push({ id, title: String(f.title || 'Webcam ' + id), city: f.city || '', region: f.region || '', country: f.country || '',
         lat: Number.isFinite(+f.lat) ? +f.lat : null, lon: Number.isFinite(+f.lon) ? +f.lon : null,
         group: map[f.group] || state.store.groups[0].id, addedAt: f.addedAt || Date.now(),
@@ -1191,7 +1201,8 @@ $('#sImportFile').addEventListener('change', async e => {
       added++;
     });
     persist(); $('#favCount').textContent = state.store.favs.length; renderMarkers();
-    toast(`${added} webcam(s) importée(s)` + (added < data.favs.length ? ` (${data.favs.length - added} déjà présentes)` : ''));
+    const same = data.favs.length - added - updated;
+    toast(`${added} webcam(s) importée(s)` + (updated ? `, ${updated} remplacée(s)` : '') + (same ? ` (${same} déjà présentes)` : ''));
   } catch { toast("Ce fichier n'est pas un export Webcam Screener valide."); }
 });
 

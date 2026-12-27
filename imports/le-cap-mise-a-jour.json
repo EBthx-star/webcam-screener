@@ -1,0 +1,75 @@
+{
+ "app": "webcam-screener",
+ "version": 1,
+ "exportedAt": "2026-12-27T18:51:29Z",
+ "groups": [
+  {
+   "id": "ct",
+   "name": "Le Cap"
+  }
+ ],
+ "favs": [
+  {
+   "id": "mct1",
+   "title": "Muizenberg Beach (REEF)",
+   "url": "https://www.youtube.com/watch?v=UW_FLGAy6sY",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Le Cap",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -34.108,
+   "lon": 18.47,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1796916694100,
+   "update": true
+  },
+  {
+   "id": "mct3",
+   "title": "Table Mountain (Vanilla)",
+   "url": "https://www.youtube.com/watch?v=s7NiMO0Daow",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Le Cap",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -33.95,
+   "lon": 18.4,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1796916694102,
+   "update": true
+  },
+  {
+   "id": "mzaher1",
+   "title": "Hermanus, Walker Bay (Harbour House Hotel)",
+   "url": "https://g2.ipcamlive.com/player/player.php?alias=vnlhhh&skin=white&autoplay=1",
+   "kind": "page",
+   "thumb": "https://g2.ipcamlive.com/player/snapshot.php?alias=vnlhhh",
+   "city": "Hermanus",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -34.4207,
+   "lon": 19.24258,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1798397165572
+  },
+  {
+   "id": "mzablo1",
+   "title": "Bloubergstrand, plage et Table Mountain (Table Mountain Live Stream)",
+   "url": "https://www.youtube.com/watch?v=vOLCjL4kv-w",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Bloubergstrand",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -33.80447,
+   "lon": 18.46467,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1798397165572
+  }
+ ]
+}

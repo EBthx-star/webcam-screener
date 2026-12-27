@@ -63,7 +63,7 @@ Par défaut, les webcams se chargent quand le globe s'arrête de bouger ; décoc
 
 ## Favoris entre Mac et iPhone
 
-Réglages › **Exporter (JSON)**, envoyez le fichier (AirDrop, iCloud Drive), puis **Importer** sur l'autre appareil. L'import s'ajoute à l'existant (pas de doublons).
+Réglages › **Exporter (JSON)**, envoyez le fichier (AirDrop, iCloud Drive), puis **Importer** sur l'autre appareil. L'import s'ajoute à l'existant (pas de doublons). Dans un fichier préparé à la main, `"update": true` sur une webcam perso déjà présente remplace son lien.
 
 ## Limites du palier gratuit Windy
 
