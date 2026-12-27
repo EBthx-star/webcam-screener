@@ -115,9 +115,9 @@
   .tab.on { background: var(--text); color: var(--bg-solid); border-color: var(--text); }
   .tab .n { opacity: .65; margin-left: 4px; font-size: 12px; }
   .group-tools { display: flex; gap: 6px; }
-  .grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; align-content: start; padding-bottom: 30px; }
+  .grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; align-content: start; padding-bottom: 30px; }
   .card { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-  .card .shot { position: relative; display: block; padding: 0; border: 0; width: 100%; aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .card .shot { position: relative; flex: none; display: block; padding: 0; border: 0; width: 100%; aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
   .card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .card .shot .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
   .card .meta { padding: 8px 10px 4px; min-width: 0; }
@@ -192,8 +192,9 @@
     .status { bottom: calc(30px + var(--safe-b)); font-size: 12px; }
     .attrib { font-size: 10.5px; }
     .wall-head h2 { width: 100%; }
-    .wall-actions { margin-left: 0; width: 100%; }
-    .wall-actions .muted { flex: 1; }
+    .wall-actions { margin-left: 0; width: 100%; flex-wrap: wrap; }
+    .wall-actions .muted { flex: 1 0 100%; }
+    .wall-actions #wallSettings { margin-left: auto; }
   }
 </style>
 </head>
@@ -263,6 +264,7 @@
       <button id="wallAdd" class="btn">＋ Webcam</button>
       <button id="wallRefresh" class="btn">↻ Actualiser</button>
       <button id="wallClose" class="btn primary">🌍 Globe</button>
+      <button id="wallSettings" class="btn icon" title="Réglages" aria-label="Réglages">⚙︎</button>
     </div>
   </div>
   <div id="grid" class="grid"></div>
@@ -1201,6 +1203,7 @@ $('#sImportFile').addEventListener('change', async e => {
       added++;
     });
     persist(); $('#favCount').textContent = state.store.favs.length; renderMarkers();
+    if (!$('#wall').hidden) renderWall();
     const same = data.favs.length - added - updated;
     toast(`${added} webcam(s) importée(s)` + (updated ? `, ${updated} remplacée(s)` : '') + (same ? ` (${same} déjà présentes)` : ''));
   } catch { toast("Ce fichier n'est pas un export Webcam Screener valide."); }
@@ -1213,6 +1216,7 @@ $('#btnWall').addEventListener('click', openWall);
 $('#wallClose').addEventListener('click', closeWall);
 $('#wallRefresh').addEventListener('click', refreshWall);
 $('#btnSettings').addEventListener('click', openSettings);
+$('#wallSettings').addEventListener('click', openSettings);
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => {
   const id = b.dataset.close;
   if (id === 'player') closePlayer(); else $('#' + id).hidden = true;

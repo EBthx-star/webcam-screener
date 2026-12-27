@@ -16,7 +16,7 @@ Sur le Mac, on peut aussi double-cliquer sur `index.html` (uniquement si la clé
    - Collez-la dans les Réglages puis « Enregistrer et tester ».
 3. Cherchez une ville (barre du haut) : le globe y vole et affiche les webcams (repères bleus, regroupés quand ils sont proches).
 4. Touchez un repère : aperçu, catégories, bouton **☆ Ajouter** (choisissez le groupe) et **▶ Timelapse**.
-5. **▦ Mur** : vos favoris en grille, images actualisées automatiquement (2, 5 ou 9 min, dans les Réglages). Onglets par groupe, renommer / supprimer un groupe, déplacer une webcam d'un groupe à l'autre.
+5. **▦ Mur** : vos favoris en grille, images actualisées automatiquement (2, 5 ou 9 min, dans les Réglages, bouton ⚙︎ aussi présent sur le mur). Onglets par groupe, renommer / supprimer un groupe, déplacer une webcam d'un groupe à l'autre.
 
 ## Ajouter une webcam à la main
 

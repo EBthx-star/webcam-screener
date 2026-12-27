@@ -1,0 +1,122 @@
+{
+ "app": "webcam-screener",
+ "version": 1,
+ "exportedAt": "2026-12-27T19:07:27Z",
+ "groups": [
+  {
+   "id": "ct",
+   "name": "Le Cap"
+  },
+  {
+   "id": "sm",
+   "name": "Saint-Malo"
+  }
+ ],
+ "favs": [
+  {
+   "id": "mzahou1",
+   "title": "Hout Bay, plage et baie (Mariner's Villa)",
+   "url": "https://www.youtube.com/watch?v=FeTpAXMp_pQ",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Hout Bay",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -34.04588,
+   "lon": 18.35611,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1798398447925
+  },
+  {
+   "id": "mzabet1",
+   "title": "Betty's Bay, manchots de Stony Point (Africam)",
+   "url": "https://www.youtube.com/watch?v=NiwrvhQIHIo",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Betty's Bay",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -34.37183,
+   "lon": 18.89407,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1798398447925
+  },
+  {
+   "id": "mzawil1",
+   "title": "Wilderness, Map of Africa (TCS Live)",
+   "url": "https://www.youtube.com/watch?v=UgsuebB4Ias",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Wilderness",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -33.99303,
+   "lon": 22.56081,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1798398447925
+  },
+  {
+   "id": "mfrsm1",
+   "title": "Saint-Malo, le port (Vision-Environnement)",
+   "url": "https://www.youtube.com/watch?v=p6nAlz4_bdI",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Saint-Malo",
+   "region": "",
+   "country": "France",
+   "lat": 48.6507,
+   "lon": -2.022,
+   "group": "sm",
+   "manual": true,
+   "addedAt": 1798398447925
+  },
+  {
+   "id": "mfrsm2",
+   "title": "Saint-Malo, le Sillon (Thermes Marins)",
+   "url": "https://www.youtube.com/watch?v=VNOV8KgGR0c",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Saint-Malo",
+   "region": "",
+   "country": "France",
+   "lat": 48.65849,
+   "lon": -1.99941,
+   "group": "sm",
+   "manual": true,
+   "addedAt": 1798398447925
+  },
+  {
+   "id": "mfrsm3",
+   "title": "Saint-Malo, panorama intra-muros (photo)",
+   "url": "https://www.skaping.com/saint-malo/intra-muros",
+   "kind": "page",
+   "thumb": "",
+   "city": "Saint-Malo",
+   "region": "",
+   "country": "France",
+   "lat": 48.6509,
+   "lon": -2.0228,
+   "group": "sm",
+   "manual": true,
+   "addedAt": 1798398447925
+  },
+  {
+   "id": "mfrsm4",
+   "title": "Saint-Malo, port des Sablons (photo)",
+   "url": "https://www.skaping.com/saint-malo/port-des-sablons",
+   "kind": "page",
+   "thumb": "",
+   "city": "Saint-Malo",
+   "region": "",
+   "country": "France",
+   "lat": 48.6413,
+   "lon": -2.0235,
+   "group": "sm",
+   "manual": true,
+   "addedAt": 1798398447925
+  }
+ ]
+}
