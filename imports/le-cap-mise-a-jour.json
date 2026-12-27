@@ -26,6 +26,22 @@
    "update": true
   },
   {
+   "id": "mct2",
+   "title": "Cape Town, port et Lion's Head (Flooring.co.za)",
+   "url": "https://www.youtube.com/watch?v=UnuIU6uf00U",
+   "kind": "youtube",
+   "thumb": "",
+   "city": "Le Cap",
+   "region": "",
+   "country": "Afrique du Sud",
+   "lat": -33.906,
+   "lon": 18.42,
+   "group": "ct",
+   "manual": true,
+   "addedAt": 1796916694101,
+   "update": true
+  },
+  {
    "id": "mct3",
    "title": "Table Mountain (Vanilla)",
    "url": "https://www.youtube.com/watch?v=s7NiMO0Daow",
