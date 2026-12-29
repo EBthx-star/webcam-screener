@@ -1,4 +1,4 @@
-{"date":"2026-12-28","items":[
+{"date":"2026-12-29","items":[
 {"id":"10","title":"SH1 Greville Rd · South along Nthn Mwy from Greville Rd","lat":-36.735,"lon":174.717,"image":"https://www.trafficnz.info/camera/10.jpg","place":"Auckland"},
 {"id":"20","title":"SH1 Tristram Ave · South along Nthn Mwy from Tristram Ave","lat":-36.77176,"lon":174.74279,"image":"https://www.trafficnz.info/camera/20.jpg","place":"Auckland"},
 {"id":"30","title":"SH1 Northcote Rd · North along Nthn Mwy from Northcote Rd","lat":-36.789,"lon":174.753,"image":"https://www.trafficnz.info/camera/30.jpg","place":"Auckland"},
@@ -159,11 +159,9 @@
 {"id":"697","title":"SH16 Rosebank Rd · South along Nth Wstn Mwy from Rosebank Rd","lat":-36.87005,"lon":174.67361,"image":"https://www.trafficnz.info/camera/697.jpg","place":"Auckland"},
 {"id":"701","title":"SH1/SH73 Russley East · East along Yaldhurst Rd from Russley Rd","lat":-43.52049,"lon":172.5343,"image":"https://www.trafficnz.info/camera/701.jpg","place":"Canterbury"},
 {"id":"702","title":"SH1 Clearwater Ave · North along Johns Rd at Clearwater Ave roundabout","lat":-43.45794,"lon":172.59677,"image":"https://www.trafficnz.info/camera/702.jpg","place":"Canterbury"},
-{"id":"703","title":"SH1 Gardiners Rd · North along Johns Rd from Gardiners Rd","lat":-43.45897,"lon":172.59013,"image":"https://www.trafficnz.info/camera/703.jpg","place":"Canterbury"},
 {"id":"705","title":"SH1 WBB Groynes Dr North · North along Western Belfast Bypass from Groynes Dr overpass","lat":-43.44913,"lon":172.61182,"image":"https://www.trafficnz.info/camera/705.jpg","place":"Canterbury"},
 {"id":"706","title":"SH1 WBB Groynes Dr South · South along Western Belfast Bypass to Groynes Dr overpass","lat":-43.44923,"lon":172.61162,"image":"https://www.trafficnz.info/camera/706.jpg","place":"Canterbury"},
 {"id":"709","title":"SH1 Memorial Ave North · North along the Russley Overbridge","lat":-43.49252,"lon":172.55033,"image":"https://www.trafficnz.info/camera/709.jpg","place":"Canterbury"},
-{"id":"712","title":"SH1 Harewood Rd · South along Russley Rd at Harewood Rd roundabout","lat":-43.47834,"lon":172.55643,"image":"https://www.trafficnz.info/camera/712.jpg","place":"Canterbury"},
 {"id":"714","title":"SH1 Tinwald · South along Hinds Highway from Lagmhor Rd","lat":-43.91963,"lon":171.72106,"image":"https://www.trafficnz.info/camera/714.jpg","place":"Canterbury"},
 {"id":"719","title":"SH59 Pukerua Bay · Looking north along SH59 toward Paekakariki","lat":-41.02875,"lon":174.89935,"image":"https://www.trafficnz.info/camera/719.jpg","place":"Wellington"},
 {"id":"720","title":"SH59 Airlie Road · Looking north along SH59 toward Pukerua Bay","lat":-41.05761,"lon":174.87605,"image":"https://www.trafficnz.info/camera/720.jpg","place":"Wellington"},
@@ -207,7 +205,6 @@
 {"id":"779","title":"SH74 Factory Rd · South along SH74 towards Belfast Rd Overbridge","lat":-43.4478,"lon":172.64647,"image":"https://www.trafficnz.info/camera/779.jpg","place":"Canterbury"},
 {"id":"780","title":"SH74 Radcliffe Rd · South along SH74 towards Styx River Bridge","lat":-43.46792,"lon":172.63165,"image":"https://www.trafficnz.info/camera/780.jpg","place":"Canterbury"},
 {"id":"781","title":"SH74 Prestons Rd · South along SH74 towards Queen Elizabeth II Dr roundabout","lat":-43.47498,"lon":172.63065,"image":"https://www.trafficnz.info/camera/781.jpg","place":"Canterbury"},
-{"id":"782","title":"SH74 QEII Dr Roundabout South · South along SH74 Queen Elizabeth II Dr northbound off-ramp","lat":-43.48676,"lon":172.62878,"image":"https://www.trafficnz.info/camera/782.jpg","place":"Canterbury"},
 {"id":"787","title":"SH1 Mackays Crossing · South along Transmission Gully Mwy from Mackays Crossing Interchange","lat":-40.97123,"lon":174.98305,"image":"https://www.trafficnz.info/camera/787.jpg","place":"Wellington"},
 {"id":"789","title":"SH1 Paekakariki · South along Transmission Gully Mwy from Paekakariki Interchange","lat":-40.98268,"lon":174.97074,"image":"https://www.trafficnz.info/camera/789.jpg","place":"Wellington"},
 {"id":"790","title":"SH1 Pauatahanui South · South along Transmission Gully Mwy from SH58 Pauatahanui Interchange","lat":-41.11331,"lon":174.91846,"image":"https://www.trafficnz.info/camera/790.jpg","place":"Wellington"},
